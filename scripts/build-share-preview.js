@@ -11,10 +11,10 @@ const root=path.resolve(__dirname,'..');
     <image x="60" y="140" width="350" height="350" xlink:href="data:image/png;base64,${logo}"/>
     <path d="M460 145v340" stroke="#5a5140"/>
     <g font-family="Malgun Gothic,Noto Sans KR,sans-serif">
-      <text x="520" y="265" fill="#eee8dc" font-size="66" font-weight="700">잔상 만세력</text>
+      <text x="520" y="265" fill="#eee8dc" font-size="66" font-weight="700">殘像 정재훈역학원</text>
       <text x="522" y="335" fill="#c5a76f" font-size="29">나의 명반, 차분하게 읽는 운의 흐름</text>
-      <text x="522" y="414" fill="#b7b3a7" font-size="25">원국 · 연도 풀이 · 12개월 월운 · 날짜 메모</text>
-      <text x="522" y="469" fill="#b7b3a7" font-size="22">jansang18.github.io/sineum-manse</text>
+      <text x="522" y="414" fill="#b7b3a7" font-size="25">원국 · 대운 · 세운 · 월운 · 날짜 메모</text>
+      <text x="522" y="469" fill="#b7b3a7" font-size="22">jansang18.github.io/jeongjaehoon</text>
     </g>
   </svg>`;
   const image=sharp(Buffer.from(svg));

@@ -777,7 +777,7 @@ async function inspectResultWidthAndBrand(page, width) {
     Math.abs(state.tabs.left - inputTabs.left) <= 1,
     `${width}px result tabs left edge must stay at input position`
   );
-  assert.deepEqual(state.brand, state.suffix, `${width}px 잔상 and 만세력 typography must match`);
+  assert.deepEqual(state.brand, state.suffix, `${width}px 殘像 and 정재훈역학원 typography must match`);
   assert.equal(state.pillars.length, 8, `${width}px natal Hanja block count`);
   for (const pillar of state.pillars) {
     assert.ok(pillar.width >= 83 && pillar.width <= 85, `${width}px natal block must be about 84px, got ${pillar.width}px`);
@@ -1159,7 +1159,7 @@ function inspectFinalSecuritySourceContracts() {
   );
   assert.match(indexHtml, /const ALLOWED_ENRICHMENT_HOSTS\s*=\s*new Set/);
   assert.match(indexHtml, /function fetchAllowedJson\(/);
-  assert.match(indexHtml, /잔상만세력_백업_/);
+  assert.match(indexHtml, /殘像정재훈역학원_백업_/);
   assert.doesNotMatch(indexHtml, /신의음성만세력_백업_/);
   assert.match(stringsXml, /<string name="app_name">잔상 만세력<\/string>/);
   assert.match(stringsXml, /<string name="title_activity_main">잔상 만세력<\/string>/);
@@ -3106,8 +3106,8 @@ async function inspectAppleSecondaryScreens(page, width) {
       `${width}px ${theme} share PNG still contains a dark/cosmic field`
     );
     assert.equal(state.shareState.image.legacyGoldSamples, 0, `${width}px ${theme} share PNG retains legacy gold pixels`);
-    assert.match(state.shareState.payload.filename, /잔상_만세력\.png$/, `${width}px ${theme} share filename branding`);
-    assert.match(state.shareState.payload.text, /잔상 만세력/, `${width}px ${theme} share text branding`);
+    assert.match(state.shareState.payload.filename, /잔상_정재훈역학원\.png$/, `${width}px ${theme} share filename branding`);
+    assert.match(state.shareState.payload.text, /殘像 정재훈역학원/, `${width}px ${theme} share text branding`);
     for (const control of state.shareState.buttons) {
       assert.ok(control.width >= 43.5 && control.height >= 43.5, `${width}px ${theme} share control is below 44x44px`);
     }
@@ -3579,7 +3579,7 @@ async function inspectWidth(browser, width) {
 
       assert.deepEqual({ semantics, aboutEntry, aboutTrappedId, aboutExit, saveEntryId, saveForwardTrapId, saveBackwardTrapId, saveExit }, {
         semantics: {
-          about: { role: 'dialog', ariaModal: 'true', name: '잔상 만세력' },
+          about: { role: 'dialog', ariaModal: 'true', name: '殘像 정재훈역학원' },
           save: { role: 'dialog', ariaModal: 'true', name: '명반 저장' }
         },
         aboutEntry: { activeId: 'aboutClose', inside: true, appInert: true, bottomBarInert: true },
@@ -4215,11 +4215,11 @@ async function inspectWidth(browser, width) {
     assert.doesNotMatch(appleCss, /#d8b56a|#f0d69a|#a97732/i);
     assert.match(indexHtml, /<link[^>]+href="apple\.css(?:\?[^"]*)?"/i, 'the canonical theme must be loaded');
     assert.doesNotMatch(indexHtml, /<link[^>]+href="(?:polish|luxury|priestess)\.css(?:\?[^"]*)?"/i, 'archived competing themes must not be loaded');
-    assert.match(indexHtml, /<title>잔상 만세력<\/title>/, 'document title must use the current product name');
-    assert.match(indexHtml, /<meta name="apple-mobile-web-app-title" content="잔상 만세력">/, 'Apple web app title must use the current product name');
+    assert.match(indexHtml, /<title>殘像 정재훈역학원<\/title>/, 'document title must use the current product name');
+    assert.match(indexHtml, /<meta name="apple-mobile-web-app-title" content="殘像 정재훈역학원">/, 'Apple web app title must use the current product name');
     assert.deepEqual(
       { name: webManifest.name, shortName: webManifest.short_name },
-      { name: '잔상 만세력', shortName: '잔상 만세력' },
+      { name: '殘像 정재훈역학원', shortName: '殘像 정재훈역학원' },
       'PWA manifest names must use the current product name'
     );
   }

@@ -85,7 +85,7 @@ async function inspect(browser, width, scheme, unknown) {
       assert.equal(column.cells.length, 2, `${label} column ${columnIndex}: both stem and branch remain`);
       check(near(column.cells[0].centerX, column.cells[1].centerX), `${label} column ${columnIndex}: upper/lower cell centers differ horizontally`);
       column.cells.forEach((cell, rowIndex) => {
-        check(near(cell.width, cell.height), `${label} column ${columnIndex} row ${rowIndex}: cell is not square (${cell.width}x${cell.height})`);
+        check(near(cell.width, cell.height * 1.25), `${label} column ${columnIndex} row ${rowIndex}: cell is not 5:4 (${cell.width}x${cell.height})`);
         check(near(cell.width, reference.width) && near(cell.height, reference.height), `${label} column ${columnIndex} row ${rowIndex}: cell ${cell.width}x${cell.height} differs from common ${reference.width}x${reference.height}`);
         const rowReference = state.columns[1].cells[rowIndex];
         check(near(cell.top, rowReference.top), `${label} column ${columnIndex} row ${rowIndex}: top ${cell.top} differs from row ${rowReference.top}`);

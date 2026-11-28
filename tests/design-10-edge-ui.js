@@ -38,8 +38,8 @@ const puppeteer=require('puppeteer-core');
         await page.click('#shareBtn');await page.waitForSelector('#shareCardDo');
         await page.click('#shareCardDo');await page.waitForFunction(()=>window.__design10Share);
         const payload=await page.evaluate(()=>window.__design10Share);
-        assert.equal(payload.name,'이 명식의 사주_잔상_만세력.png');
-        assert.match(payload.text,/^이 명식의 사주 · 잔상 만세력/);
+        assert.equal(payload.name,'이 명식의 사주_殘像_정재훈역학원.png');
+        assert.match(payload.text,/^이 명식의 사주 · 殘像 정재훈역학원/);
         assert.doesNotMatch(payload.text,/이름 없음/);
       }
       await page.close();

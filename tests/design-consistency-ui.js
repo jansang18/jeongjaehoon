@@ -229,7 +229,7 @@ async function runViewport(browser, baseUrl, width, scheme) {
     }
     assert.equal(natal.length, 8, `${label}: all eight natal characters remain`);
     natal.forEach(tile => {
-      check(closeEnough(tile.width, tile.height), `${label}: natal tile is not square (${tile.width}x${tile.height})`);
+      check(closeEnough(tile.width, tile.height * 1.25, 1.5), `${label}: natal tile is not 5:4 (${tile.width}x${tile.height})`);
       for (const dimension of ['width', 'height', 'font', 'radius']) {
         check(closeEnough(tile[dimension], natal[0][dimension], 0.1), `${label}: natal ${dimension} varies within chart`);
       }
@@ -290,7 +290,7 @@ async function runViewport(browser, baseUrl, width, scheme) {
     await inspectShell(page, `${label} result`);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: path.join(output, `${width}-${scheme}-result.png`), fullPage: true });
-    for (const tab of ['fortune', 'calendar', 'saved', 'input']) {
+    for (const tab of ['calendar', 'saved', 'input']) {
       console.log(`[design] ${label}: ${tab}`);
       await page.$eval(`#tab-${tab}`, element => element.click());
       await page.waitForSelector(`#view-${tab}:not([hidden])`);

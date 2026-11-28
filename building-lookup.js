@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const ENDPOINT = 'https://chwimyeongseon-pungsu.netlify.app/.netlify/functions/manseBuildingLookup';
+  const ENDPOINT = 'https://sineum-building.geukrak.workers.dev/manseBuildingLookup';
   const SOURCE = '국토교통부 건축HUB';
   const fail = code => Object.assign(new Error(code), { code });
   const validText = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 1000;

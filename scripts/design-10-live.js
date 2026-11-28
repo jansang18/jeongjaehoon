@@ -6,7 +6,7 @@ const {execFileSync}=require('node:child_process');
 const puppeteer=require('puppeteer-core');
 const root=path.resolve(__dirname,'..');
 const output=path.resolve(root,'../../outputs/design-10/live');
-const origin='https://jansang18.github.io/sineum-manse/';
+const origin='https://jansang18.github.io/jeongjaehoon/';
 const revision=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
 const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 (async()=>{

@@ -1,0 +1,8 @@
+// 배포: cd server && npx wrangler deploy
+{
+  "name": "sineum-building",
+  "main": "building-gateway.mjs",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "26112801", "simple": { "limit": 30, "period": 60 } }]
+}

@@ -2713,3 +2713,306 @@ button.cal-title { min-height: 44px; border: 0; background: transparent; color: 
 .bottom-bar { padding: 5px 6px calc(8px + env(safe-area-inset-bottom)) !important; gap: 6px !important; }
 .bottom-bar .bb { min-height: 44px !important; padding: 6px 8px !important; font-size: 14px !important; }
 #view-result.active { padding-bottom: calc(68px + env(safe-area-inset-bottom)) !important; }
+
+/* 칸을 얇게, 한눈에 (2026-11-28 대표 지시). 누르는 곳은 44px 아래로 내리지 않는다. */
+:root { --app-control-height: 44px; }
+
+.app { padding-top: 6px !important; }
+.top-bar { min-height: 44px; padding: var(--app-safe-top) 8px 0 14px !important; }
+.tabs { margin-bottom: 12px !important; }
+.tab { min-height: 44px !important; padding-block: 6px !important; }
+@media (min-width: 880px) {
+  /* 넓은 화면은 이름·탭·버튼을 한 줄에: 머리 상자 안 가운데에 탭을 얹는다 */
+  .app { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .app > * { grid-column: 1; min-width: 0; }
+  .app > .top-bar { grid-row: 1; margin-bottom: 12px !important; border-bottom: 1px solid var(--apple-separator) !important; border-radius: var(--apple-radius-card) !important; }
+  .app > .tabs { grid-row: 1; position: relative !important; z-index: 60 !important; align-self: end; justify-self: center; width: min(46%, 440px); margin: 0 0 12px !important; border: 0 !important; background: transparent !important; }
+}
+
+/* 화면 제목 */
+.view-head,
+.fortune-head.view-head,
+.fortune-head--empty.view-head { min-height: 0 !important; padding: 6px 0 8px !important; }
+.view-head h2 { font-size: 17px; }
+.view-head > p { margin-top: 2px; font-size: 12px; }
+@media (max-width: 719px) { #view-input > .view-head > p { display: none; } }
+#view-input { padding-top: 0 !important; }
+
+/* 입력칸 */
+#view-input .input-card { margin-top: 8px !important; padding: 10px 12px !important; }
+#view-input .input-card .field { margin-bottom: 8px !important; }
+#view-input .input-card .field:last-child { margin-bottom: 0 !important; }
+#view-input .field-label { margin-bottom: 3px !important; font-size: 13px !important; line-height: 1.4; }
+.segmented { padding: 0 !important; }
+.segmented button { min-height: 44px !important; }
+#view-input #calcBtn { margin-top: 10px !important; }
+.input-lookups { margin-top: 8px; gap: 6px; }
+.input-lookups .person-search-btn,
+.input-lookups .lookup-trigger { min-height: 44px !important; padding-block: 4px !important; }
+.lookup-copy { gap: 0; line-height: 1.3; }
+
+/* 원국 머리글 */
+.oguk-card { padding-top: 8px !important; }
+.oguk-card .result-head.view-head { min-height: 0 !important; padding: 0 0 6px !important; margin-bottom: 6px !important; }
+.result-head .name { margin-bottom: 0 !important; font-size: 18px !important; line-height: 1.3; }
+.result-head .name .age-inline { font-size: 13px !important; }
+.result-head .info { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 10px; font-size: 13px !important; line-height: 1.45 !important; }
+
+/* 원국: 네 기둥이 한 줄 높이를 함께 쓰고, 빈 줄은 접힌다 */
+.pillars-4 { grid-template-rows: repeat(10, auto); row-gap: 0 !important; }
+.pillars-4 > .pillar-col { grid-row: span 10; grid-template-rows: subgrid !important; row-gap: 2px; align-items: center; }
+.pillar-col > * { margin-block: 0 !important; min-height: 0 !important; }
+.pillar-block,
+.pillar-col.calli-mode .pillar-block.empty { aspect-ratio: 5 / 4 !important; }
+.pillar-block .han,
+.pillar-block.empty .han { font-size: 52cqi !important; line-height: 1 !important; }
+
+/* 운 흐름 */
+#daeunScroll .luck-item,
+#seunScroll .luck-item,
+#woonScroll .luck-item { row-gap: 2px; padding-block: 1px !important; }
+#daeunScroll .luck-block .han,
+#seunScroll .luck-block .han,
+#woonScroll .luck-block .han { font-size: 50cqi !important; }
+
+/* 일운 달력: 십신을 쌓는 좁은 화면에서만 칸을 줄인다 */
+@container (max-width: 520px) {
+  /* 날짜·천간십신을 윗줄에 나란히 두어 위아래 줄 높이를 같게: 한자가 칸 가운데 */
+  .day-item:not(.empty) {
+    grid-template-columns: auto auto !important;
+    grid-template-rows: 12px auto 12px !important;
+    grid-template-areas: "num kort" "han han" "kor kor";
+    justify-content: center;
+    column-gap: 3px;
+    row-gap: 1px;
+    padding: 4px 0 !important;
+    line-height: 1.2;
+  }
+  .day-item .d-num { grid-area: num; width: auto !important; }
+  .day-item .d-kor-t { grid-area: kort; width: auto !important; }
+  .day-item .d-han { grid-area: han; margin-block: 0 !important; line-height: 1.15; }
+  .day-item .d-kor { grid-area: kor; }
+}
+@container (max-width: 400px) {
+  .day-item:not(.empty) { column-gap: 1px; }
+  .day-item .d-num, .day-item .d-kor-t { letter-spacing: -.03em; }
+}
+
+
+/* 아래 버튼 줄 */
+.bottom-bar { padding: 4px 6px calc(8px + env(safe-area-inset-bottom)) !important; }
+#view-result.active { padding-bottom: calc(60px + env(safe-area-inset-bottom)) !important; }
+
+/* 만세력 탭 달력: 한 달이 한 화면에 */
+.cal-head.view-head { margin-bottom: 4px !important; padding-top: 0 !important; }
+.cal-term { margin: 4px 0 !important; font-size: 13px; line-height: 1.4; }
+.cal-grid { padding: 4px !important; gap: 5px 2px !important; }
+.cal-day { min-height: 0 !important; padding: 2px !important; gap: 0 !important; }
+.cal-day .d { line-height: 1.2 !important; }
+.cal-day .lu { line-height: 1.2 !important; }
+.input-lookups > * { margin-block: 0 !important; }
+.day-item:not(.empty) { min-height: 44px !important; }
+
+/* ================================================================
+   먹밤 (2026-11-28 대표 선택, 영화 「취화선」 느낌)
+   짙은 먹 바탕 · 쪽빛 그림자 · 촛불 호박색 하나 · 붓글씨 상호와 낙관 · 명조 제목.
+   테마는 이것 하나. 오행 색은 바꾸지 않는다.
+   ================================================================ */
+:root,
+:root.dark,
+body,
+body.dark {
+  color-scheme: dark;
+  --app-font-serif: "AppleMyungjo", "Nanum Myeongjo", "Noto Serif KR", "Noto Serif CJK KR", "Batang", serif;
+  --apple-bg: #0c0d0f;
+  --apple-surface: #131417;
+  --apple-surface-2: #1b1c20;
+  --apple-label: #ece5d6;
+  --apple-secondary: #aca595;
+  --apple-tertiary: #9a9384;
+  --apple-separator: rgba(217, 163, 90, .15);
+  --apple-separator-strong: #6d5d45;
+  --apple-accent: #d9a35a;
+  --apple-on-accent: #1a1206;
+  --apple-focus: #f0c27e;
+  --app-error: #f0a090;
+  --apple-seal: #a8322a;
+  --apple-radius-control: 6px;
+  --apple-radius-group: 6px;
+  --apple-radius-card: 8px;
+  --apple-inset: #18191d;
+}
+
+html body {
+  background-color: var(--apple-bg) !important;
+  /* 위에서 내려오는 촛불 빛 한 줄기 */
+  background-image: radial-gradient(90% 420px at 50% -120px, rgba(217, 163, 90, .07), transparent 70%) !important;
+  background-attachment: fixed !important;
+}
+
+::selection { background: rgba(217, 163, 90, .32); color: #fff8ea; }
+html { scrollbar-color: #3a352c transparent; }
+input, textarea { caret-color: var(--apple-accent); }
+
+/* 상호: 붓글씨 殘像 + 명조 + 낙관 */
+.top-bar .title { display: flex !important; align-items: center; gap: 8px; }
+.top-bar .title .brand-main {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 2.55em;
+  height: 1.18em;
+  overflow: hidden;
+  /* 글자는 화면 밖으로 밀어 읽기 프로그램용으로만 남기고, 붓글씨 그림을 보인다 */
+  text-indent: 300%;
+  white-space: nowrap;
+}
+.top-bar .title .brand-main::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--apple-label);
+  -webkit-mask: url("jansang-calligraphy-brush.webp") center / contain no-repeat;
+  mask: url("jansang-calligraphy-brush.webp") center / contain no-repeat;
+}
+.top-bar .title .title-sub {
+  font-family: var(--app-font-serif) !important;
+  font-weight: 700 !important;
+  letter-spacing: .04em !important;
+}
+.brand-seal {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  background: var(--apple-seal);
+  color: #f6e7d8;
+  font-family: var(--app-font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-4deg);
+  box-shadow: inset 0 0 0 1.5px rgba(246, 231, 216, .35);
+}
+
+/* 머리·탭: 먹 위 가는 괘선 하나 */
+.top-bar,
+.tabs,
+.app > .top-bar > .title,
+.app > .top-bar > div,
+.app > .tabs { background: rgba(19, 20, 23, .86) !important; }
+.tab { letter-spacing: .06em; }
+.tab.active::after { background: var(--apple-accent) !important; height: 2px !important; }
+
+/* 제목은 명조로 */
+.view-head h2,
+.result-head .name,
+.luck-section h3,
+.saved-card .sname,
+#aboutModalTitle {
+  font-family: var(--app-font-serif) !important;
+  letter-spacing: .02em;
+}
+.view-head h2 { font-weight: 700; }
+.view-head { border-bottom-color: var(--apple-separator-strong) !important; }
+
+/* 카드: 그림자 없이 가는 테두리, 안쪽에 아주 옅은 먹 번짐 */
+.oguk-card,
+.result-right > *,
+.input-card,
+.saved-card,
+.cal-grid,
+.lookup-trigger,
+.building-lookup,
+.day-detail {
+  border-color: var(--apple-separator) !important;
+  box-shadow: none !important;
+}
+.oguk-card,
+.input-card,
+.saved-card { background: linear-gradient(180deg, #16171b, var(--apple-surface)) !important; }
+
+/* 원국 칸: 테두리를 먹선처럼 가늘게, 일간만 호박색 */
+.pillar-block,
+.luck-block { border-color: rgba(236, 229, 214, .10) !important; }
+.pillar-block.ilgan-block { box-shadow: inset 0 0 0 1.5px var(--apple-accent) !important; border-color: transparent !important; }
+.pillar-title,
+.pillar-sipsin-top,
+.pillar-sipsin-bot { letter-spacing: .04em; }
+
+/* 주 버튼: 촛불 */
+.primary-btn { letter-spacing: .12em; font-weight: 800 !important; }
+
+/* 저장한 명반: 왼쪽 이름·날짜, 오른쪽 작은 원국 */
+.saved-list { display: grid; gap: 8px; }
+.saved-card {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "head pills" "date pills";
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 2px;
+  padding: 10px 6px 10px 14px !important;
+}
+.saved-card .row1 { grid-area: head; display: flex; align-items: center; gap: 4px; min-width: 0; margin: 0 !important; }
+.saved-card .sname { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.saved-card .scard-actions { order: -1; display: none; }
+.saved-card .sdate { grid-area: date; margin: 0 !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.saved-card .spillars { grid-area: pills; display: flex; gap: 3px; margin: 0 !important; flex-wrap: nowrap; }
+.saved-card .spill-col { display: grid; gap: 3px; }
+.saved-card .spill {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0 !important;
+  border-radius: 4px;
+  font-family: var(--app-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+/* 즐겨찾기·삭제는 카드 오른쪽 위에 작게 겹치지 않도록 세 번째 열로 */
+.saved-card { grid-template-columns: minmax(0, 1fr) auto 44px; grid-template-areas: "head pills fav" "date pills del"; }
+.saved-card .scard-actions { display: contents; }
+.saved-card .sfav,
+.saved-card .sdelete {
+  width: 44px !important;
+  height: 36px !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--apple-tertiary) !important;
+  font-size: 17px !important;
+}
+.saved-card .sfav { grid-area: fav; }
+.saved-card .sdelete { grid-area: del; font-size: 14px !important; }
+.saved-card .sfav.on { color: var(--apple-accent) !important; }
+@media (hover: hover) { .saved-card .sdelete:hover { color: var(--app-error) !important; } }
+@media (max-width: 359px) {
+  .saved-card .spill { width: 26px; height: 26px; font-size: 16px; }
+}
+
+/* 화면 제목은 가운데 (원국 머리글과 같은 축) */
+.view-head:not(.cal-head) { text-align: center !important; align-items: center; }
+.view-head:not(.cal-head) > * { margin-inline: auto; }
+#view-saved .saved-head { border-bottom: 0 !important; }
+#view-saved .saved-head::after { content: ""; display: block; width: 32px; height: 1px; margin: 8px auto 0; background: var(--apple-accent); }
+.saved-card .sfav,
+.saved-card .sdelete { height: 44px !important; }
+.saved-card { padding-block: 2px !important; }
+.saved-card .row1 { display: contents !important; }
+.saved-card .sname { grid-area: head; }
+
+/* 넓은 화면: 탭 줄은 상호와 버튼 사이 가운데에만 (상호를 덮지 않게) */
+@media (min-width: 880px) {
+  .app > nav.tabs {
+    width: min(44%, 420px) !important;
+    max-width: none !important;
+    background: transparent !important;
+    border: 0 !important;
+  }
+}

@@ -18,24 +18,24 @@
 - 원본 소스: `C:/Users/whaak/Documents/Codex/2026-07-27/new-chat`
 - 주소 검색: `netlify/functions/geocode.ts`
 - 건물대장: `netlify/functions/buildingRegistryV2.ts`
-- 만세력 연결 함수: `netlify/functions/manseBuildingLookup.ts`
+- 만세력 중계 서버: `server/building-gateway.mjs` (Cloudflare Worker `sineum-building`, 배포 `cd server && npx wrangler deploy`)
 - 만세력 클라이언트: `building-lookup.js`
 
-연결 함수는 원본 서비스의 고정된 주소 검색·건물대장 API만 호출한다. 두 조회 모두 기존 인증 설정이 있는 고정 배포(`6a676270dae8e08ba1c2ae05`)로 직접 연결한다. 중간 주소 서버의 2초 제한과 불필요한 건물대장 중계 단계를 피하기 위한 구성이다. 검색 후보는 카카오 주소만 전달하며, OSM에서 도로 건물번호를 지번처럼 조합한 주소를 건물대장 조회에 사용하지 않는다. 주소 제공자의 첫 번째 법정동코드·지번 조회와 건물대장 최대 100건 조회, 표제부에 날짜가 없을 때 총괄표제부를 확인하는 방식은 원본을 따른다. 모든 건물에서 날짜가 제공된다고 보장하지 않는다.
+중계 서버는 원본 서비스 **현재 배포**의 주소 검색·건물대장 API만 호출한다. 원본 API는 CORS를 허용하지 않아 중계가 필요하다. 예전 중계 함수(`manseBuildingLookup.ts`)는 고정 배포 `6a676270dae8e08ba1c2ae05`를 불렀는데, 2026-11-28에 그 배포가 404(삭제됨)여서 조회가 모두 502로 실패했다. 고정 배포 주소는 다시 쓰지 않는다. 검색 후보는 카카오 주소만 전달하며, OSM에서 도로 건물번호를 지번처럼 조합한 주소를 건물대장 조회에 사용하지 않는다. 주소 제공자의 첫 번째 법정동코드·지번 조회와 건물대장 최대 100건 조회, 표제부에 날짜가 없을 때 총괄표제부를 확인하는 방식은 원본을 따른다. 모든 건물에서 날짜가 제공된다고 보장하지 않는다.
 
 ## API와 운영
 
-`https://chwimyeongseon-pungsu.netlify.app/.netlify/functions/manseBuildingLookup`
+`https://sineum-building.geukrak.workers.dev/manseBuildingLookup`
 
 - `GET ?action=search&q=...`: 주소·건물명 후보
 - `GET ?action=registry&parcelAddress=...&buildingName=...`: 건물·동별 사용승인일
-- 허용 출처: `https://jansang18.github.io`, Capacitor의 `https://localhost`, `http://localhost`, `capacitor://localhost`, 로컬 확인용 8765 포트
+- 허용 출처: `https://jansang18.github.io`, 안드로이드 앱의 `https://appassets.androidplatform.net`, Capacitor의 `https://localhost`, `http://localhost`, `capacitor://localhost`, 로컬 확인용 8765 포트
 - 비밀 키는 기존 서버에만 있다. GitHub Pages·APK에 키를 복사하지 않는다.
 - 서버 제한: 20초, 응답 512 KiB, 입력 200자, 분당 30회. 원본 서버 제한도 적용된다.
 - 일시적인 502·503·504 또는 네트워크 오류는 250ms 뒤 한 번만 재시도한다. 대기와 두 요청 모두 같은 20초 제한·취소 신호를 따른다. 429와 형식이 잘못된 정상 응답은 재시도하지 않는다.
 - 캐시: 게이트웨이 `no-store`, 클라이언트 `cache: no-store`; 신규 CSS·JS 파일은 릴리스 버전 쿼리 사용. 기존 서비스워커 제거 정책 유지.
 - 현재 검색의 30초 준비 작업 외에는 조회 응답을 저장하지 않는다. localStorage·sessionStorage·서비스워커·영구 조회 캐시를 추가하지 않는다. 원본 주소 제공 서버의 내부 캐싱과 응답 시간은 이번 화면 변경 범위 밖이다.
-- 원본 서버는 키가 설정되지 않은 경우 이전 고정 배포의 API에 의존한다. 그 배포나 계정이 삭제되면 서버의 원래 키 설정을 복원해야 한다.
+- 건축HUB·카카오 키는 원본 서버 현재 배포에만 있다. 그 사이트나 계정이 삭제되면 키를 다시 설정해야 한다.
 
 ## 검증
 
@@ -43,7 +43,7 @@
 - `node tests/building-lookup-prefetch-ui.js` (외부 요청만 제어해 준비·선택·취소·만료·429 동작 검증)
 - `node tests/building-lookup-ui.js` (기존 Puppeteer 의존성 경로를 `NODE_PATH`에 지정)
 - `node tests/building-lookup-live.js` (실제 주소/건물대장 데이터, 기본 로컬 8765; `BUILDING_BASE_URL`로 공개 만세력 검사)
-- 원본 서버 프로젝트: `npm run test:run -- netlify/tests/manseBuildingLookup.test.ts`
+- `node --test tests/building-gateway.test.js` (중계 서버)
 - 기존 UI 회귀·서명 APK 빌드는 `scripts/build-protected.ps1` 절차를 따른다.
 
 2026-09-08 읽기 전용 실측: 도곡렉슬아파트 검색 2.416초, 주소 선택 후 게이트웨이 건물대장 4.291초, 고정 배포 직접 건물대장 3.091초. 46개 동 모두 2006-01-27 사용승인일을 반환했다. 경로별 한 번씩 순서대로 측정한 값이므로 중계 비용이나 앞으로의 응답 시간을 확정하는 수치는 아니다. 화면 준비는 사용자의 후보 확인 시간만큼 선택 후 대기를 줄이며, 외부 API 자체가 빨라졌다는 의미는 아니다.

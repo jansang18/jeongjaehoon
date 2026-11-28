@@ -76,19 +76,22 @@ async function measure(page) {
         if (!document.querySelector('#segGender .active')) document.querySelector('#segGender [data-val="M"]').click(); document.querySelector('#calcBtn').click();
       });
       await page.waitForSelector('#view-result.active .pillar-block');
-      for (const tab of ['result', 'fortune', 'calendar', 'saved', 'input']) {
+      for (const tab of ['result', 'calendar', 'saved', 'input']) {
         await page.$eval(`#tab-${tab}`, element => element.click());
         await page.waitForSelector(`#view-${tab}.active`);
         await settle(page);
         const state = await measure(page);
         const label = `${width}px ${theme} ${tab}`;
         for (const item of ['header', 'tabs']) {
-          check(near(state[item].left, state.content.left) && near(state[item].right, state.content.right),
+          // 880px 이상에서 탭은 머리 줄 가운데에 얹히므로 가장자리 비교는 머리 상자만
+          if (!(item === 'tabs' && width >= 880)) check(near(state[item].left, state.content.left) && near(state[item].right, state.content.right),
             `${label}: ${item} edges ${state[item].left}/${state[item].right} differ from content ${state.content.left}/${state.content.right}`);
           for (const dimension of ['left', 'width', 'height', 'top']) check(near(state[item][dimension], baseline[item][dimension]), `${label}: tab switch moves ${item} ${dimension}`);
         }
         check(state.header.height <= 64 && state.tabs.height <= 48, `${label}: oversized chrome ${state.header.height}/${state.tabs.height}`);
-        check(near(state.tabs.top, state.header.bottom), `${label}: chrome rows are disconnected`);
+        // 2026-11-28: 880px 이상은 탭을 머리 줄 안에 얹는다
+        if (width >= 880) check(state.tabs.top >= state.header.top - 1 && state.tabs.bottom <= state.header.bottom + 1, `${label}: tabs left the header row`);
+        else check(near(state.tabs.top, state.header.bottom), `${label}: chrome rows are disconnected`);
         check(state.content.top - state.tabs.bottom >= 12, `${label}: content touches navigation`);
         check(state.titleFont <= 18, `${label}: oversized brand type`);
         check(state.activeBackground === 'rgba(0, 0, 0, 0)', `${label}: active tab still has a large filled slab`);
@@ -108,10 +111,9 @@ async function measure(page) {
       await page.focus('#tab-input');
       await page.keyboard.press('ArrowRight');
       check(await page.$eval('#tab-result', element => element === document.activeElement && element.getAttribute('aria-selected') === 'true'), `${width}px ${theme}: keyboard tab navigation failed`);
-      await page.focus('#themeToggleBtn');
-      check(await page.$eval('#themeToggleBtn', element => getComputedStyle(element).outlineStyle !== 'none'), `${width}px ${theme}: keyboard focus invisible`);
-      await page.keyboard.press('Enter');
-      check(await page.$eval('body', (element, before) => element.classList.contains('dark') !== (before === 'dark'), theme), `${width}px ${theme}: theme action failed`);
+      // 2026-11-28 테마 전환 버튼 제거(먹밤 고정): 남은 머리 버튼의 키보드 초점만 확인
+      await page.focus('#aboutBtn');
+      check(await page.$eval('#aboutBtn', element => getComputedStyle(element).outlineStyle !== 'none'), `${width}px ${theme}: keyboard focus invisible`);
       // A safe-area inset must move controls down without changing the chrome width.
       await page.evaluate(() => document.documentElement.style.setProperty('--safe-area-inset-top', '24px'));
       await settle(page);

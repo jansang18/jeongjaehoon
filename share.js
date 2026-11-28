@@ -88,7 +88,7 @@
     c.fillText(s.buildingRegistry ? '건물 만세력' : '사주 명식', W / 2, 104);
     c.fillStyle = THEME.text;
     c.font = '800 58px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
-    c.fillText('잔상 만세력', W / 2, 184);
+    c.fillText('殘像 정재훈역학원', W / 2, 184);
 
     // 이름 + 정보
     var age = (new Date().getFullYear()) - s.year;
@@ -137,7 +137,7 @@
 
     // 푸터
     c.fillStyle = THEME.tertiary; c.font = '500 23px sans-serif';
-    c.fillText('잔상 만세력 · jansang18.github.io/sineum-manse', W / 2, H - 72);
+    c.fillText('殘像 정재훈역학원 · jansang18.github.io/jeongjaehoon', W / 2, H - 72);
 
     return cv;
   }
@@ -259,8 +259,8 @@
     document.getElementById('shareCardDo').onclick = function () {
       cv.toBlob(async function (blob) {
         var label = window.MansePresentation?.chartLabel(s, 'share') || '이 명식의 사주';
-        var file = new File([blob], label + '_잔상_만세력.png', { type: 'image/png' });
-        var txt = label + ' · 잔상 만세력\njansang18.github.io/sineum-manse';
+        var file = new File([blob], label + '_殘像_정재훈역학원.png', { type: 'image/png' });
+        var txt = label + ' · 殘像 정재훈역학원\njansang18.github.io/jeongjaehoon';
         try {
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({ files: [file], text: txt });

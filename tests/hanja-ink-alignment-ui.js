@@ -265,7 +265,7 @@ async function inspectUnavailableMetrics() {
         assert.equal(state.length, 8, `${mode}: all natal text remains`);
         for (const cell of state) {
           assert.ok(cell.text && cell.children === 0, `${mode}: selectable text remains without measurement probes`);
-          assert.ok(Math.abs(cell.width - cell.height) <= 1 && Math.abs(cell.width - state[0].width) <= 1, `${mode}: squares remain equal`);
+          assert.ok(Math.abs(cell.width - cell.height * 1.25) <= 1.5 && Math.abs(cell.width - state[0].width) <= 1, `${mode}: squares remain equal`);
           assert.ok(Math.abs(cell.dx) <= 1 && Math.abs(cell.dy) <= 1, `${mode}: safe CSS centering remains without metrics`);
         }
         assert.deepEqual(errors, [], `${mode}: unsupported Canvas must not break calculation/rendering`);
