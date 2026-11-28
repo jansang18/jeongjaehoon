@@ -1677,7 +1677,7 @@
   }
 </style>
   <link rel="preload" href="noto-serif-kr-hanja-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="apple.css?v=20261128-nobox">
+  <link rel="stylesheet" href="apple.css?v=20261128-people">
   <link rel="stylesheet" href="calendar-notes.css?v=20261007-softpink">
   <link rel="stylesheet" href="reading.css?v=20261027-design10">
   <link rel="stylesheet" href="building-lookup.css?v=20261027-design10">
@@ -1895,7 +1895,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="personSearchModalTitle" tabindex="-1">
     <h3 id="personSearchModalTitle">인물 검색</h3>
     <div style="font-size:12px; font-weight:500; color:var(--text-sub); line-height:1.6; margin-bottom:10px;">
-      국내 유명인은 <b>앱에 내장된 정보로 즉시</b> 자동 입력되고, 그 밖의 인물은 위키백과에서 찾습니다. 각 결과의 <b>네이버</b>로 인물정보·상세를 열 수 있어요.
+      국내외 유명인 약 4만 7천 명은 <b>앱에 내장된 정보로 즉시</b> 자동 입력되고, 그 밖의 인물은 위키백과에서 찾습니다. 각 결과의 <b>네이버</b>·<b>나무위키</b>로 인물 정보를 열어 볼 수 있어요.
     </div>
     <div style="position:relative;">
       <input class="input" id="psQuery" placeholder="예: 아이유, 방탄소년단 뷔, 세종대왕" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="padding-right:44px;" />
@@ -15139,6 +15139,7 @@ let psLastQuery = '';
 
 function openPersonSearch() {
   window.openAppModal($('#personSearchModal'));
+  loadMorePeople(); // 미리 받아 둔다. 검색은 psSearch가 기다린다.
   setTimeout(() => { const q = $('#psQuery'); if (q) q.focus(); }, 100);
 }
 function closePersonSearch() {
@@ -15857,6 +15858,31 @@ function loadPeopleDb() {
   return PEOPLE_DB;
 }
 
+// 위키데이터(CC0)에서 받은 추가 인물. 첫 화면을 무겁게 하지 않도록 인물 검색을 열 때 한 번만 받는다.
+let PEOPLE_MORE = null;
+function loadMorePeople() {
+  if (PEOPLE_MORE) return PEOPLE_MORE;
+  PEOPLE_MORE = fetch('people-more.txt?v=20261128', { cache: 'no-cache' })
+    .then(response => response.ok ? response.text() : '')
+    .then(text => {
+      const db = loadPeopleDb();
+      const seen = new Set(db.map(p => p.k + '|' + p.y));
+      let added = 0;
+      for (const line of text.split('\n')) {
+        const parts = line.split('|');
+        if (parts.length < 2 || !parts[0] || !/^\d{8}$/.test(parts[1])) continue;
+        const k = parts[0].toLowerCase().replace(/\s+/g, '');
+        if (seen.has(k + '|' + parts[1])) continue;
+        seen.add(k + '|' + parts[1]);
+        db.push({ n: parts[0], y: parts[1], g: parts[2] === 'M' || parts[2] === 'F' ? parts[2] : '', d: parts[3] || '', k });
+        added++;
+      }
+      return added;
+    })
+    .catch(error => { console.warn('추가 인물 목록을 받지 못함', error); PEOPLE_MORE = null; return 0; });
+  return PEOPLE_MORE;
+}
+
 function searchLocalPeople(query, limit) {
   const db = loadPeopleDb();
   const q = (query || '').toLowerCase().replace(/\s+/g, '');
@@ -15881,6 +15907,12 @@ function buildNaverUrl(name) {
   return 'https://search.naver.com/search.naver?query=' + encodeURIComponent(base);
 }
 
+function buildNamuUrl(name) {
+  // 나무위키 문서로 이동만 한다(내용 수집 없음). 동명이인은 나무위키의 동음이의 문서가 안내한다.
+  const base = (name || '').replace(/\s*\(.*$/, '').trim() || name;
+  return 'https://namu.wiki/w/' + encodeURIComponent(base);
+}
+
 function psItemHtml(o) {
   // o: {title, desc, thumb, kind:'local'|'wiki', ymd, g, qid}
   const initial = (o.title || '?').charAt(0) || '?';
@@ -15894,7 +15926,10 @@ function psItemHtml(o) {
     <div class="ps-info">
       <div class="ps-title">${escapeHtml(o.title)}${o.kind === 'local' ? '<span class="ps-src">즉시</span>' : ''}</div>
       <div class="ps-desc">${escapeHtml(o.desc || '설명 없음')}</div>
-      <a class="ps-naver" href="${escapeHtml(buildNaverUrl(o.title))}" target="_blank" rel="noopener noreferrer">${MansePresentation.icon('search')} 네이버</a>
+      <div class="ps-links">
+        <a class="ps-naver" href="${escapeHtml(buildNaverUrl(o.title))}" target="_blank" rel="noopener noreferrer">${MansePresentation.icon('search')} 네이버</a>
+        <a class="ps-naver ps-namu" href="${escapeHtml(buildNamuUrl(o.title))}" target="_blank" rel="noopener noreferrer">나무위키</a>
+      </div>
     </div>
   </div>`;
 }
@@ -15932,6 +15967,9 @@ async function psSearch(query) {
     return;
   }
   psLastQuery = query;
+  // 추가 인물 목록이 아직 오는 중이면 잠깐만 기다린다(그려진 목록을 나중에 다시 덮지 않도록)
+  await Promise.race([loadMorePeople(), new Promise(resolve => setTimeout(resolve, 1500))]);
+  if (query !== psLastQuery) return;
 
   // 1) 내장 DB 즉시 검색 (오프라인에서도 동작)
   const locals = searchLocalPeople(query, 8);
@@ -16022,7 +16060,7 @@ function psShowConfirm(title, year, month, day, gender, source) {
         ※ ${srcText} 입력 후 필요하면 수정하세요.
       </div>
       ${sourceLinks}
-      <div style="margin-top:10px;"><a class="ps-naver" id="pcbNaver" href="${escapeHtml(buildNaverUrl(title))}" target="_blank" rel="noopener noreferrer">${MansePresentation.icon('search')} 네이버에서 보기</a></div>
+      <div class="ps-links" style="margin-top:10px;"><a class="ps-naver" id="pcbNaver" href="${escapeHtml(buildNaverUrl(title))}" target="_blank" rel="noopener noreferrer">${MansePresentation.icon('search')} 네이버에서 보기</a> <a class="ps-naver ps-namu" href="${escapeHtml(buildNamuUrl(title))}" target="_blank" rel="noopener noreferrer">나무위키에서 보기</a></div>
       <div class="pcb-actions">
         <button type="button" id="pcbCancel">다시 검색</button>
         <button type="button" class="primary" id="pcbApply">자동 입력</button>

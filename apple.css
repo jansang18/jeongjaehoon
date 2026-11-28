@@ -3037,3 +3037,21 @@ input, textarea { caret-color: var(--apple-accent); }
 }
 .app > .top-bar > .title,
 .app > .top-bar > div { background: transparent !important; border: 0 !important; }
+
+/* 인물 검색: 네이버·나무위키 링크 나란히 */
+.ps-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.ps-namu,
+body.dark .ps-namu { color: #5fd3c4 !important; background: rgba(0, 164, 149, .13) !important; border-color: rgba(0, 164, 149, .42) !important; }
+.ps-links { align-items: center; margin-top: 7px; }
+.ps-links .ps-naver { margin-top: 0 !important; min-height: 26px; box-sizing: border-box; }
+.pcb-actions .primary,
+body.dark .pcb-actions .primary { background: var(--apple-accent) !important; color: var(--apple-on-accent) !important; border-color: transparent !important; }
+.ps-links .ps-naver { height: 28px !important; min-height: 28px !important; padding-block: 0 !important; line-height: 1 !important; display: inline-flex !important; align-items: center !important; }
+.ps-links .ps-naver svg { width: 14px; height: 14px; }
+/* 네이버·나무위키 버튼은 작게 (대표 요청). 글씨 10px, 버튼 22px */
+.ps-links .ps-naver { height: 22px !important; min-height: 22px !important; padding-inline: 7px !important; font-size: 10px !important; gap: 3px !important; }
+.ps-links .ps-naver svg { width: 11px; height: 11px; }
+#psResults .ps-links .ps-naver,
+.ps-confirm-box .ps-links .ps-naver,
+body.dark #psResults .ps-links .ps-naver,
+body.dark .ps-confirm-box .ps-links .ps-naver { font-size: 10px !important; }
