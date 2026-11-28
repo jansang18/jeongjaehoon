@@ -3016,3 +3016,24 @@ input, textarea { caret-color: var(--apple-accent); }
     border: 0 !important;
   }
 }
+
+/* 상단바 박스 없애기 (2026-11-28 대표): 배경·테두리·모서리 없이 아래 가는 선 하나만 */
+.top-bar,
+.tabs,
+.app > .top-bar,
+.app > .tabs,
+.app > nav.tabs {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.app > .tabs { border-bottom: 1px solid var(--apple-separator) !important; }
+.top-bar { padding-left: 2px !important; padding-right: 0 !important; }
+.tabs { padding-inline: 0 !important; }
+@media (min-width: 880px) {
+  .app > .tabs { border-bottom: 0 !important; }
+  .app > .top-bar { border-bottom: 1px solid var(--apple-separator) !important; }
+}
+.app > .top-bar > .title,
+.app > .top-bar > div { background: transparent !important; border: 0 !important; }
