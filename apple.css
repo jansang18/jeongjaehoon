@@ -3134,3 +3134,34 @@ body.dark .segmented button.active {
 }
 .pillar-block.ilgan-block { box-shadow: inset 0 0 0 1.5px var(--apple-accent) !important; }
 #view-saved .saved-head::after { background: var(--apple-accent); }
+
+/* 인물 검색 창 간소화 (2026-11-29 대표): 안내 문장 없앰, 결과는 한 줄 카드(사진·이름·설명 | 네이버·나무위키) */
+#personSearchModal h3 { margin-bottom: 10px !important; }
+#personSearchModal .ps-results { max-height: min(48vh, 360px) !important; display: grid; gap: 6px; margin-top: 8px !important; }
+#personSearchModal .ps-item,
+body.dark #personSearchModal .ps-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 7px 8px 7px 10px !important;
+}
+#personSearchModal .ps-item .ps-thumb { width: 30px !important; height: 30px !important; flex: none; font-size: 13px !important; border-radius: 2px !important; }
+#personSearchModal .ps-item .ps-info {
+  flex: 1;
+  min-width: 0;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title links" "desc links";
+  column-gap: 8px;
+  align-items: center;
+}
+#personSearchModal .ps-item .ps-title { grid-area: title; margin: 0 !important; font-size: 15px !important; line-height: 1.3 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#personSearchModal .ps-item .ps-desc { grid-area: desc; margin: 0 !important; font-size: 12px !important; line-height: 1.3 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-line-clamp: unset !important; display: block !important; }
+#personSearchModal .ps-item .ps-desc:empty { display: none !important; }
+#personSearchModal .ps-links { grid-area: links; margin: 0 !important; flex-wrap: nowrap !important; gap: 4px !important; }
+#personSearchModal .ps-links .ps-naver { height: 24px !important; min-height: 24px !important; padding: 0 7px !important; font-size: 11px !important; border-radius: 2px !important; }
+#personSearchModal .ps-links .ps-naver svg { display: none; }
+#psClearBtn { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; line-height: 1 !important; align-items: center; justify-content: center; }
+#psClearBtn[style*="display: block"], #psClearBtn[style*="display:block"] { display: flex !important; }

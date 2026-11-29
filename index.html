@@ -1677,7 +1677,7 @@
   }
 </style>
   <link rel="preload" href="noto-serif-kr-hanja-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="apple.css?v=20261129-luxe">
+  <link rel="stylesheet" href="apple.css?v=20261129-ps">
   <link rel="stylesheet" href="calendar-notes.css?v=20261007-softpink">
   <link rel="stylesheet" href="reading.css?v=20261027-design10">
   <link rel="stylesheet" href="building-lookup.css?v=20261027-design10">
@@ -1894,9 +1894,6 @@
 <div class="modal-bg" id="personSearchModal" aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="personSearchModalTitle" tabindex="-1">
     <h3 id="personSearchModalTitle">인물 검색</h3>
-    <div style="font-size:12px; font-weight:500; color:var(--text-sub); line-height:1.6; margin-bottom:10px;">
-      국내외 유명인 약 4만 7천 명은 <b>앱에 내장된 정보로 즉시</b> 자동 입력되고, 그 밖의 인물은 위키백과에서 찾습니다. 각 결과의 <b>네이버</b>·<b>나무위키</b>로 인물 정보를 열어 볼 수 있어요.
-    </div>
     <div style="position:relative;">
       <input class="input" id="psQuery" placeholder="예: 아이유, 방탄소년단 뷔, 세종대왕" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="padding-right:44px;" />
       <button type="button" id="psClearBtn" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:var(--text-light);font-size:18px;cursor:pointer;display:none;width:28px;height:28px;border-radius:50%;" aria-label="지우기">✕</button>
@@ -15925,7 +15922,7 @@ function psItemHtml(o) {
     </div>
     <div class="ps-info">
       <div class="ps-title">${escapeHtml(o.title)}${o.kind === 'local' ? '<span class="ps-src">즉시</span>' : ''}</div>
-      <div class="ps-desc">${escapeHtml(o.desc || '설명 없음')}</div>
+      <div class="ps-desc">${escapeHtml(o.desc || '')}</div>
       <div class="ps-links">
         <a class="ps-naver" href="${escapeHtml(buildNaverUrl(o.title))}" target="_blank" rel="noopener noreferrer">${MansePresentation.icon('search')} 네이버</a>
         <a class="ps-naver ps-namu" href="${escapeHtml(buildNamuUrl(o.title))}" target="_blank" rel="noopener noreferrer">나무위키</a>
