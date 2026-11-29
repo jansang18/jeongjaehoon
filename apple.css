@@ -2814,7 +2814,7 @@ button.cal-title { min-height: 44px; border: 0; background: transparent; color: 
 .day-item:not(.empty) { min-height: 44px !important; }
 
 /* ================================================================
-   먹밤 (2026-11-28 대표 선택, 영화 「취화선」 느낌)
+   밤하늘 (2026-11-29 대표 요청: 조금 밝은 남색 · 은하수 · 오로라 청록, 보라 금지)
    짙은 먹 바탕 · 쪽빛 그림자 · 촛불 호박색 하나 · 붓글씨 상호와 낙관 · 명조 제목.
    테마는 이것 하나. 오행 색은 바꾸지 않는다.
    ================================================================ */
@@ -2824,34 +2824,42 @@ body,
 body.dark {
   color-scheme: dark;
   --app-font-serif: "AppleMyungjo", "Nanum Myeongjo", "Noto Serif KR", "Noto Serif CJK KR", "Batang", serif;
-  --apple-bg: #0c0d0f;
-  --apple-surface: #131417;
-  --apple-surface-2: #1b1c20;
-  --apple-label: #ece5d6;
-  --apple-secondary: #aca595;
-  --apple-tertiary: #9a9384;
-  --apple-separator: rgba(217, 163, 90, .15);
-  --apple-separator-strong: #6d5d45;
-  --apple-accent: #d9a35a;
-  --apple-on-accent: #1a1206;
-  --apple-focus: #f0c27e;
+  --apple-bg: #101826;
+  --apple-surface: #16202f;
+  --apple-surface-2: #1d2a3c;
+  --apple-label: #eaf0f1;
+  --apple-secondary: #a9b7c2;
+  --apple-tertiary: #93a2ae;
+  --apple-separator: rgba(99, 204, 175, .15);
+  --apple-separator-strong: #3f6470;
+  --apple-accent: #63ccaf;
+  --apple-on-accent: #062019;
+  --apple-focus: #a6ecd8;
   --app-error: #f0a090;
   --apple-seal: #a8322a;
   --apple-radius-control: 6px;
   --apple-radius-group: 6px;
   --apple-radius-card: 8px;
-  --apple-inset: #18191d;
+  --apple-inset: #182434;
 }
 
 html body {
   background-color: var(--apple-bg) !important;
-  /* 위에서 내려오는 촛불 빛 한 줄기 */
-  background-image: radial-gradient(90% 420px at 50% -120px, rgba(217, 163, 90, .07), transparent 70%) !important;
+  /* 오로라(위쪽 청록 빛) · 은하수(비스듬한 옅은 띠) · 작은 별 두 겹 */
+  background-image:
+    radial-gradient(1px 1px at 23px 31px, rgba(255, 255, 255, .55), transparent 60%),
+    radial-gradient(1px 1px at 141px 97px, rgba(220, 240, 255, .45), transparent 60%),
+    radial-gradient(1.5px 1.5px at 77px 163px, rgba(255, 255, 255, .35), transparent 60%),
+    radial-gradient(1px 1px at 203px 211px, rgba(200, 255, 235, .40), transparent 60%),
+    linear-gradient(118deg, transparent 32%, rgba(190, 215, 255, .045) 47%, rgba(150, 235, 215, .05) 53%, transparent 68%),
+    radial-gradient(70% 380px at 22% -80px, rgba(90, 220, 180, .24), transparent 70%),
+    radial-gradient(60% 320px at 82% -60px, rgba(80, 170, 230, .17), transparent 70%) !important;
+  background-size: 240px 240px, 240px 240px, 240px 240px, 240px 240px, auto, auto, auto !important;
   background-attachment: fixed !important;
 }
 
-::selection { background: rgba(217, 163, 90, .32); color: #fff8ea; }
-html { scrollbar-color: #3a352c transparent; }
+::selection { background: rgba(99, 204, 175, .30); color: #fff8ea; }
+html { scrollbar-color: #2c3d50 transparent; }
 input, textarea { caret-color: var(--apple-accent); }
 
 /* 상호: 붓글씨 殘像 + 명조 + 낙관 */
@@ -2902,7 +2910,7 @@ input, textarea { caret-color: var(--apple-accent); }
 .tabs,
 .app > .top-bar > .title,
 .app > .top-bar > div,
-.app > .tabs { background: rgba(19, 20, 23, .86) !important; }
+.app > .tabs { background: rgba(19, 28, 42, .86) !important; }
 .tab { letter-spacing: .06em; }
 .tab.active::after { background: var(--apple-accent) !important; height: 2px !important; }
 
@@ -2932,7 +2940,7 @@ input, textarea { caret-color: var(--apple-accent); }
 }
 .oguk-card,
 .input-card,
-.saved-card { background: linear-gradient(180deg, #16171b, var(--apple-surface)) !important; }
+.saved-card { background: linear-gradient(180deg, #152030, var(--apple-surface)) !important; }
 
 /* 원국 칸: 테두리를 먹선처럼 가늘게, 일간만 호박색 */
 .pillar-block,
@@ -3055,3 +3063,74 @@ body.dark .pcb-actions .primary { background: var(--apple-accent) !important; co
 .ps-confirm-box .ps-links .ps-naver,
 body.dark #psResults .ps-links .ps-naver,
 body.dark .ps-confirm-box .ps-links .ps-naver { font-size: 10px !important; }
+
+/* ================================================================
+   명품관 (2026-11-29 시안): 자동차 명품 전시장 느낌.
+   그래파이트 바탕 · 은색 가는 선 · 레이싱 레드 하나 · 직각에 가까운 모서리 · 넓은 자간. 금색 없음, 상표 없음.
+   ================================================================ */
+:root, :root.dark, body, body.dark {
+  --apple-bg: #0a0a0b;
+  --apple-surface: #131315;
+  --apple-surface-2: #1b1b1e;
+  --apple-inset: #0f0f11;
+  --apple-label: #f3f3f1;
+  --apple-secondary: #a6a6aa;
+  --apple-tertiary: #8b8b90;
+  --apple-separator: rgba(255, 255, 255, .09);
+  --apple-separator-strong: #3c3c41;
+  --apple-accent: #c81e32;
+  --apple-on-accent: #ffffff;
+  --apple-focus: #e8576a;
+  --apple-radius-control: 2px;
+  --apple-radius-group: 2px;
+  --apple-radius-card: 3px;
+}
+html body {
+  /* 전시장 천장 조명이 위에서 비추고, 바닥은 깊은 검정. 아주 옅은 카본 결 */
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .012) 0 2px, transparent 2px 4px),
+    radial-gradient(80% 360px at 50% -140px, rgba(255, 255, 255, .07), transparent 72%),
+    linear-gradient(180deg, #121214 0, #0a0a0b 460px) !important;
+  background-size: auto !important;
+}
+::selection { background: rgba(200, 30, 50, .45); color: #fff; }
+html { scrollbar-color: #3a3a3f transparent; }
+
+/* 모서리: 깎아 낸 금속처럼 */
+.input-card, .oguk-card, .saved-card, .lookup-trigger, .building-lookup, .cal-grid, .day-detail,
+.result-right > *, .segmented, .segmented button, .primary-btn, input, select, textarea, .input-guide, .note-text,
+.pillar-block, .luck-block { border-radius: 2px !important; }
+
+/* 카드: 위쪽에 은빛 하이라이트 한 줄 */
+.oguk-card, .input-card, .saved-card {
+  background: linear-gradient(180deg, #17171a, var(--apple-surface)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06) !important;
+}
+input, select, textarea { background: var(--apple-inset) !important; }
+
+/* 탭·작은 제목: 넓은 자간, 빨간 밑줄은 가늘게 */
+.tab { letter-spacing: .14em !important; }
+.tab.active { color: var(--apple-label) !important; }
+.tab.active::after { height: 2px !important; }
+.input-card label, .input-card .label, .field-label { letter-spacing: .1em; color: var(--apple-secondary) !important; }
+.view-head h2 { letter-spacing: .18em !important; }
+
+/* 고르기 칸: 고른 쪽은 은색 판에 검은 글자 (빨강은 주 버튼에만) */
+.segmented { background: var(--apple-inset) !important; border-color: var(--apple-separator) !important; }
+.segmented button.active,
+body.dark .segmented button.active {
+  background: linear-gradient(180deg, #ececec, #c9c9cc) !important;
+  color: #0b0b0c !important;
+  box-shadow: none !important;
+}
+
+/* 주 버튼: 레이싱 레드, 넓은 자간 */
+.primary-btn {
+  background: linear-gradient(180deg, #d42238, #a8152a) !important;
+  color: #fff !important;
+  letter-spacing: .32em !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18) !important;
+}
+.pillar-block.ilgan-block { box-shadow: inset 0 0 0 1.5px var(--apple-accent) !important; }
+#view-saved .saved-head::after { background: var(--apple-accent); }
