@@ -3165,3 +3165,6 @@ body.dark #personSearchModal .ps-item {
 #personSearchModal .ps-links .ps-naver svg { display: none; }
 #psClearBtn { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; line-height: 1 !important; align-items: center; justify-content: center; }
 #psClearBtn[style*="display: block"], #psClearBtn[style*="display:block"] { display: flex !important; }
+
+/* 2026-11-30: 토요일은 하늘색(명품관 accent 가 빨강이라 일요일과 구분 안 됨) */
+.day-wd.sat, .day-item.sat .d-num, .cal-wd.sat { color: #5cb8ec !important; }
