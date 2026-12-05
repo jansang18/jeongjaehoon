@@ -21,6 +21,15 @@ test('search는 현재 배포의 geocode를 부르고 카카오 후보만 넘긴
   assert.deepEqual((await response.json()).results.map(place => place.name), ['A']);
 });
 
+test('search는 같은 신뢰도 안에서 서울→경기·인천→그 밖 순으로 세운다', async t => {
+  const place = (name, displayName, confidence) => ({ provider: 'kakao', name, displayName, confidence });
+  upstream(t, () => Response.json({ mode: 'hybrid', results: [
+    place('창원', '경남 창원시 구암서4길 15', 'exact'), place('서울', '서울 강남구 삼성로 212', 'exact'),
+    place('부산', '부산 북구 만덕대로 39', 'close'), place('인천', '인천 남동구 1', 'exact'), place('교차로', '서울 강남구 대치동', 'close')] }));
+  const response = await call(await load(), 'action=search&q=a');
+  assert.deepEqual((await response.json()).results.map(p => p.name), ['서울', '인천', '창원', '교차로', '부산']);
+});
+
 test('registry는 buildingRegistryV2로 주소와 건물명만 넘긴다', async t => {
   const calls = upstream(t, () => Response.json({ status: 'not-found', records: [] }));
   const response = await call(await load(), 'action=registry&parcelAddress=a%201&buildingName=b&extra=x');

@@ -50,7 +50,13 @@ export default {
       if (raw.length > 512 * 1024) throw new Error('upstream too large');
       const body = JSON.parse(raw);
       // OSM 후보의 조합 주소는 건축물대장 조회에 쓰지 않는다.
-      if (action === 'search') body.results = body.results.filter(place => place?.provider === 'kakao');
+      if (action === 'search') {
+        // 카카오 순서는 같은 이름이면 지방(창원 은마아파트)이 먼저 올 수 있어, 같은 신뢰도 안에서 서울→경기·인천→그 밖 순으로 세운다.
+        // shortcut: 원 서버가 주는 5개 안에서만 정렬, 원하는 건물이 아예 빠지면 원 서버 geocode 개수를 늘려야 함.
+        const rank = place => ({ exact: 0, close: 1, broad: 2 }[place.confidence] ?? 3) * 3 +
+          (/^서울/.test(place.displayName) ? 0 : /^(경기|인천)/.test(place.displayName) ? 1 : 2);
+        body.results = body.results.filter(place => place?.provider === 'kakao').sort((a, b) => rank(a) - rank(b));
+      }
       return reply(body);
     } catch (error) {
       console.error(action, error.message);
