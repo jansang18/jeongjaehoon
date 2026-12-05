@@ -15948,9 +15948,10 @@ function psBindItems(scope) {
       if (e && e.target && e.target.closest && e.target.closest('.ps-naver')) return; // 네이버 링크 탭은 제외
       if (el.dataset.kind === 'local') {
         const ymd = el.dataset.ymd;
-        psShowConfirm(el.dataset.name,
-          parseInt(ymd.slice(0, 4), 10), parseInt(ymd.slice(4, 6), 10), parseInt(ymd.slice(6, 8), 10),
+        const [y, m, d] = [ymd.slice(0, 4), ymd.slice(4, 6), ymd.slice(6, 8)].map(part => parseInt(part, 10));
+        psShowConfirm(el.dataset.name, y, m, d,
           el.dataset.g || '', window.MansePeopleSupplement?.byId(el.dataset.supplementId)?.evidence || 'local');
+        psLoadLocalDeath(el.dataset.name, y, m, d);
       } else {
         psSelectPerson(el.dataset.title, el.dataset.qid);
       }
@@ -15985,7 +15986,8 @@ async function psSearch(query) {
     const params = 'generator=search&gsrsearch=' + encodeURIComponent(query) +
       '&gsrlimit=10&prop=pageimages|pageprops|description&pithumbsize=100&ppprop=wikibase_item';
     const data = await wikiQuery(params);
-    if (query !== psLastQuery) return;
+    // 이미 인물을 골라 확인 화면이 떠 있으면 늦게 온 위키 결과를 붙이지 않는다.
+    if (query !== psLastQuery || $('#psResults .ps-confirm-box')) return;
 
     const pages = (data.query && data.query.pages) ? Object.values(data.query.pages) : [];
     pages.sort((a, b) => (a.index || 0) - (b.index || 0));
@@ -16048,7 +16050,7 @@ function psShowConfirm(title, year, month, day, gender, source) {
     <a class="ps-source-link" href="${escapeHtml(evidence.officialUrl)}" target="_blank" rel="noopener noreferrer">공식 프로필 ↗</a>
     <a class="ps-source-link" href="${escapeHtml(evidence.namuUrl)}" target="_blank" rel="noopener noreferrer">나무위키 참고 ↗</a>
   </div>` : '';
-  $('#psResults').innerHTML = `<div class="ps-confirm-box">
+  $('#psResults').innerHTML = `<div class="ps-confirm-box" data-person="${escapeHtml(psPersonKey(title, year, month, day))}">
       <div class="pcb-name">${escapeHtml(title)}</div>
       <div class="pcb-row"><span class="k">생년월일</span><span class="v">${dateStr}</span></div>
       <div class="pcb-row"><span class="k">성별</span><span class="v">${gText}</span></div>
@@ -16065,6 +16067,58 @@ function psShowConfirm(title, year, month, day, gender, source) {
     </div>`;
   onTap($('#pcbCancel'), () => { $('#psQuery').focus(); $('#psResults').innerHTML = ''; psSearch($('#psQuery').value.trim()); });
   onTap($('#pcbApply'), () => psApply(title, year, month, day, gender));
+}
+
+function psPersonKey(title, year, month, day) {
+  return [title, year, month, day].join('|');
+}
+
+// 위키데이터 날짜 값 → 양력 {y, m, d, precision}. 율리우스력은 일 단위일 때만 바꾼다.
+function wikidataDayValue(value) {
+  const mm = value && typeof value.time === 'string' && value.time.match(/^([+-]?)(\d+)-(\d{2})-(\d{2})T/);
+  if (!mm) return null;
+  const out = { y: (mm[1] === '-' ? -1 : 1) * parseInt(mm[2], 10), m: parseInt(mm[3], 10), d: parseInt(mm[4], 10), precision: value.precision };
+  if (out.precision >= 11 && value.calendarmodel && value.calendarmodel.indexOf('Q1985786') !== -1) {
+    const g = julianToGregorian(out.y, out.m, out.d);
+    out.y = g.y; out.m = g.m; out.d = g.d;
+  }
+  return out;
+}
+
+// 사망일(P570)을 공개된 정밀도만큼만 적는다: 일 → 1970.01.02, 월 → 1970.01, 연 → 1970년.
+function wikidataDeathText(claims) {
+  const claim = claims && claims.P570 && claims.P570[0];
+  const v = wikidataDayValue(claim && claim.mainsnak && claim.mainsnak.datavalue && claim.mainsnak.datavalue.value);
+  if (!v || !(v.precision >= 9)) return '';
+  const year = v.y < 0 ? '기원전 ' + (-v.y) : String(v.y);
+  return v.precision >= 11 ? `${year}.${pad(v.m)}.${pad(v.d)}` : v.precision === 10 ? `${year}.${pad(v.m)}` : `${year}년`;
+}
+
+function psAddDeathRow(key, text) {
+  const box = $('#psResults .ps-confirm-box');
+  if (!text || !box || box.dataset.person !== key || box.querySelector('.pcb-death')) return;
+  box.querySelector('.pcb-row').insertAdjacentHTML('afterend',
+    `<div class="pcb-row pcb-death"><span class="k">사망일</span><span class="v">${escapeHtml(text)}</span></div>`);
+}
+
+// 내장 인물은 사망일 자료가 없어 확인 화면을 연 뒤 위키백과 문서 → 위키데이터에서 받아 온다.
+async function psLoadLocalDeath(title, year, month, day) {
+  const key = psPersonKey(title, year, month, day);
+  try {
+    const name = title.replace(/\s*\(.*$/, '').trim() || title;
+    const data = await wikiQuery('redirects=1&prop=pageprops&ppprop=wikibase_item&titles=' + encodeURIComponent(name));
+    const page = Object.values((data.query && data.query.pages) || {})[0];
+    const qid = page && page.pageprops && page.pageprops.wikibase_item;
+    if (!qid) return;
+    const entities = (await wikidataQuery(qid)).entities || {};
+    const entity = entities[qid] || Object.values(entities)[0];
+    const claims = (entity && entity.claims) || {};
+    // 동명이인을 거르려고 위키데이터 생일이 내장 생일과 같을 때만 쓴다.
+    const birthClaim = claims.P569 && claims.P569[0];
+    const birth = wikidataDayValue(birthClaim && birthClaim.mainsnak && birthClaim.mainsnak.datavalue && birthClaim.mainsnak.datavalue.value);
+    if (!birth || birth.y !== year || birth.m !== month || birth.d !== day) return;
+    psAddDeathRow(key, wikidataDeathText(claims));
+  } catch (e) { /* 사망일은 덧붙이는 정보라 실패해도 확인 화면은 그대로 둔다 */ }
 }
 
 async function psSelectPerson(title, qid) {
@@ -16115,6 +16169,7 @@ async function psSelectPerson(title, qid) {
     else if (genderId === 'Q6581072' || genderId === 'Q43445') gender = 'F';
 
     psShowConfirm(title, year, month, day, gender, 'wiki');
+    psAddDeathRow(psPersonKey(title, year, month, day), wikidataDeathText(claims));
   } catch (e) {
     console.error(e);
     $('#psResults').innerHTML = `<div class="ps-error">정보 가져오기 실패<br><span style="font-size:12px;color:var(--text-sub);margin-top:8px;display:inline-block;line-height:1.7;">인터넷 연결을 확인하거나<br>https 주소로 접속해주세요.</span></div>`;
