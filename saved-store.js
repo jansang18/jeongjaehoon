@@ -8,7 +8,7 @@
   const MAX_RECORDS = 100000;
   const DB_NAME = 'jansang-saved', STORE = 'charts', ORDER = 'order';
   const MIGRATED = 'saved_store_migrated_v1';
-  const FIELDS = ['id','name','memo','fav','savedAt','year','month','day','hour','minute','unknown','gender','entered','buildingRegistry',
+  const FIELDS = ['id','name','memo','fav','savedAt','year','month','day','hour','minute','unknown','gender','entered','buildingRegistry','death',
     'yStem','yBranch','mStem','mBranch','dStem','dBranch','hStem','hBranch'];
   const EXPORT_SKIP = new Set(['yStem','yBranch','mStem','mBranch','dStem','dBranch','hStem','hBranch','entered']);
   let dbPromise = null, fallback = null;

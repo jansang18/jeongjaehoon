@@ -12769,6 +12769,7 @@ onTap($('#calcBtn'), () => {
     saju.entered = { unknown, hour: h, minute: mi };
     const buildingRecord = window.jansangBuildingLookup?.getInputRecord();
     if (buildingRecord) saju.buildingRegistry = buildingRecord;
+    if (psDeathInput && psDeathInput.name === name && psDeathInput.birth === birthRaw && calendar === 'solar') saju.death = psDeathInput.death;
     currentSaju = saju;
     selectedDaeun = null; selectedSeun = null; selectedWoon = null; selectedFortuneYear = null;
     renderResult();
@@ -12781,6 +12782,24 @@ onTap($('#calcBtn'), () => {
     window.scrollTo({top: 0, behavior: 'smooth'});
   } catch (e) { console.error(e); alert('계산 오류: ' + e.message); }
 });
+
+// 사망일(1979.10.26 / 1979.10 / 1979년)로 사망 당시 만 나이. 월·일을 모르면 연도 차이만 쓴다.
+function deathAgeLabel(s) {
+  const m = String(s.death).match(/^(기원전 )?(\d+)(?:\.(\d{2})(?:\.(\d{2}))?)?/);
+  if (!m) return '사망';
+  const dy = (m[1] ? -1 : 1) * Number(m[2]);
+  let years = dy - s.year;
+  if (m[4] && (Number(m[3]) < s.month || (Number(m[3]) === s.month && Number(m[4]) < s.day))) years -= 1;
+  return years >= 0 ? `사망 당시 만 ${years}세` : '사망';
+}
+
+// 일까지 아는 사망일은 생년월일 줄처럼 '양력 … / 음력 …'으로. 윤달이면 '윤'을 붙인다.
+function deathDateText(death) {
+  const m = String(death).match(/^(\d{4})\.(\d{2})\.(\d{2})$/);
+  const lunar = m && solarToLunar(Number(m[1]), Number(m[2]), Number(m[3]));
+  if (!lunar) return death;
+  return `양력 ${death} / 음력 ${lunar.isLeap ? '윤 ' : ''}${lunar.y}.${pad(lunar.m)}.${pad(lunar.d)}`;
+}
 
 function renderResult() {
   const s = currentSaju;
@@ -12799,10 +12818,11 @@ function renderResult() {
   const html = `
     <div class="oguk-card">
     <div class="result-head view-head${s.buildingRegistry ? ' building-chart-head' : ''}">
-      <div class="name">${escapeHtml(MansePresentation.chartLabel(s, 'natal'))} ${s.buildingRegistry ? '' : `<span class="age-inline">(만 ${age}세)</span>`}</div>
+      <div class="name">${escapeHtml(MansePresentation.chartLabel(s, 'natal'))} ${s.buildingRegistry ? '' : `<span class="age-inline">(${s.death ? deathAgeLabel(s) : `만 ${age}세`})</span>`}</div>
       <div class="info">
         <span>${s.buildingRegistry ? '건물 · 사용승인일 기준' : s.gender === 'M' ? '남성' : '여성'}</span>
         <span>양력 ${s.year}.${pad(s.month)}.${pad(s.day)}${s.lunar ? ` / 음력 ${s.lunar.y}.${pad(s.lunar.m)}.${pad(s.lunar.d)}` : ''}</span>
+        ${s.death ? `<span class="death-date">사망 ${escapeHtml(deathDateText(s.death))}</span>` : ''}
         <span>${s.unknown ? '시 모름' : `${BRANCH_KOR[s.hBranch]}시 (${pad(s.hour)}시 ${pad(s.minute)}분)`}${isHourAssumed(s) ? ' <span class="assumed-hour">가정 시주</span>' : ''}</span>
       </div>
       ${s.buildingRegistry ? `<p class="building-chart-source">${escapeHtml(s.buildingRegistry.roadAddress || s.buildingRegistry.parcelAddress)}<br>${escapeHtml(s.buildingRegistry.source)} · 사용승인일 ${escapeHtml(s.buildingRegistry.approvalDate)}<br>대운·풀이는 기존 사주 설정을 기준으로 계산합니다.</p>` : ''}
@@ -13774,7 +13794,7 @@ function makeSavedCard(record) {
 function hydrateSaved(rec) {
   try {
     const full = calcSaju({ year: rec.year, month: rec.month, day: rec.day, hour: rec.hour || 0, minute: rec.minute || 0, calendar: 'solar', gender: rec.gender, unknown: Boolean(rec.unknown) });
-    for (const key of ['id', 'name', 'memo', 'fav', 'savedAt', 'entered', 'buildingRegistry']) if (rec[key] !== undefined) full[key] = rec[key];
+    for (const key of ['id', 'name', 'memo', 'fav', 'savedAt', 'entered', 'buildingRegistry', 'death']) if (rec[key] !== undefined) full[key] = rec[key];
     return full;
   } catch (e) { return rec; }
 }
@@ -14152,6 +14172,7 @@ function normalizeImportedRecord(input) {
   return {
     ...calculated,
     ...(buildingRegistry ? { buildingRegistry } : {}),
+    ...(typeof input.death === 'string' && DEATH_TEXT_RE.test(input.death) ? { death: input.death } : {}),
     id: typeof input.id === 'string' && /^[\w-]{1,64}$/.test(input.id) ? input.id : 'r_' + SavedStore.hash([input.name, year, month, day, hour, minute, unknown, gender].join('|')),
     name: (input.name || '이름 없음').trim().slice(0, 40) || '이름 없음',
     memo: (input.memo || '').trim().slice(0, 240),
@@ -16025,9 +16046,16 @@ async function psSearch(query) {
   }
 }
 
+// 인물 검색으로 넣은 사람의 사망일. 이름·생일을 손으로 바꾸면 계산에 붙이지 않는다.
+let psDeathInput = null;
+const DEATH_TEXT_RE = /^(기원전 )?\d{1,4}(\.\d{2}(\.\d{2})?|년)$/;
+
 function psApply(name, year, month, day, gender) {
+  const birth = String(year).padStart(4, '0') + String(month).padStart(2, '0') + String(day).padStart(2, '0');
+  const death = $('#psResults .pcb-death .v')?.textContent || '';
+  psDeathInput = DEATH_TEXT_RE.test(death) ? { name: name.trim(), birth, death } : null;
   $('#inputName').value = name;
-  $('#inBirth').value = String(year).padStart(4, '0') + String(month).padStart(2, '0') + String(day).padStart(2, '0');
+  $('#inBirth').value = birth;
   $('#inTime').value = '';
   if (gender === 'M') {
     $$('#segGender button').forEach(b => b.classList.toggle('active', b.dataset.val === 'M'));
@@ -16281,7 +16309,7 @@ clearLegacyAppCaching().catch((error) => {
    홈화면 추가 안내 — 제거됨
    ============================================ */
 </script>
-<script src="saved-store.js?v=20261106-saved100k"></script>
+<script src="saved-store.js?v=20261205-death"></script>
 <script src="chart-insight.js?v=20261105-tools"></script>
 <script src="share.js?v=20261128-mukbam"></script>
 <script src="nav.js?v=20261106-savedback"></script>
