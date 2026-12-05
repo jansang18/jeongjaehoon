@@ -34,13 +34,16 @@ export default {
       return reply({ error: 'rate-limited' }, 429);
     }
     try {
-      const signal = AbortSignal.timeout(20000);
+      // 원 서버의 건축HUB 호출이 자주 약 7초 뒤 502로 끝나므로(2026-12-05 실측 성공률 약 40%) 시간 안에서 여러 번 다시 부른다.
+      const signal = AbortSignal.timeout(36000);
       const load = () => fetch(target.href, { headers: { Accept: 'application/json' }, signal });
-      let response = await load().catch(() => null);
-      if (!response || [502, 503, 504].includes(response.status)) {
-        await new Promise(done => setTimeout(done, 250));
-        response = await load();
+      let response;
+      for (let attempt = 1; attempt <= 5; attempt++) {
+        response = attempt < 5 ? await load().catch(() => null) : await load();
+        if (response && ![502, 503, 504].includes(response.status)) break;
+        if (attempt < 5) await new Promise(done => setTimeout(done, 300));
       }
+      if (!response) throw new Error('upstream unreachable');
       if (response.status === 429) return reply({ error: 'rate-limited' }, 429);
       if (!response.ok) throw new Error(`upstream ${response.status}`);
       const raw = await response.text();

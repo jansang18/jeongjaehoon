@@ -54,15 +54,16 @@ test('분당 제한과 원 서버의 429는 429, 그 밖의 실패는 502', asyn
   assert.equal(failed.headers.get('Access-Control-Allow-Origin'), site);
 });
 
-test('일시 오류는 한 번만 다시 부르고, 너무 큰 응답은 502', async t => {
-  const replies = [new Response('x', { status: 503 }), Response.json({ status: 'not-found', records: [] }),
-    new Response('x', { status: 502 }), new Response('x', { status: 502 }),
+test('일시 오류는 최대 5번까지 다시 부르고, 너무 큰 응답은 502', async t => {
+  const fail = () => new Response('x', { status: 502 });
+  const replies = [new Response('x', { status: 503 }), fail(), fail(), Response.json({ status: 'not-found', records: [] }),
+    fail(), fail(), fail(), fail(), fail(),
     new Response(JSON.stringify({ results: [], pad: 'a'.repeat(600000) }))];
   const calls = upstream(t, () => replies.shift());
   const gateway = await load();
   assert.equal((await call(gateway, 'action=registry&parcelAddress=a')).status, 200);
-  assert.equal(calls.length, 2);
-  assert.equal((await call(gateway, 'action=registry&parcelAddress=a')).status, 502);
   assert.equal(calls.length, 4);
+  assert.equal((await call(gateway, 'action=registry&parcelAddress=a')).status, 502);
+  assert.equal(calls.length, 9);
   assert.equal((await call(gateway, 'action=search&q=a')).status, 502);
 });

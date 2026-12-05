@@ -47,7 +47,7 @@
     };
   }
 
-  function createClient({ fetcher = globalThis.fetch.bind(globalThis), timeoutMs = 25000, endpoint = ENDPOINT } = {}) {
+  function createClient({ fetcher = globalThis.fetch.bind(globalThis), timeoutMs = 45000, endpoint = ENDPOINT } = {}) {
     function input(value) {
       const query = typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : '';
       if (!query) throw fail('empty-query');
