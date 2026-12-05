@@ -3168,3 +3168,11 @@ body.dark #personSearchModal .ps-item {
 
 /* 2026-11-30: 토요일은 하늘색(명품관 accent 가 빨강이라 일요일과 구분 안 됨) */
 .day-wd.sat, .day-item.sat .d-num, .cal-wd.sat { color: #5cb8ec !important; }
+
+/* 2026-12-05: 사망한 해의 대운·세운, 사망한 달·날은 보라 테두리(빨강 선택과 따로 남는다) */
+.luck-item[data-death="true"] { box-shadow: inset 0 0 0 4px #8e6fd1 !important; }
+.luck-item[data-death="true"] .label { color: #b9a3ef !important; }
+.day-item.death-day { border: 2px solid #8e6fd1 !important; }
+.day-item.death-day .d-num { color: #b9a3ef !important; }
+.today-chip.death-chip { background: #8e6fd1 !important; color: #fff !important; box-shadow: none !important; }
+.result-head .death-date { color: #b9a3ef; }

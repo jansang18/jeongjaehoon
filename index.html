@@ -1677,7 +1677,7 @@
   }
 </style>
   <link rel="preload" href="noto-serif-kr-hanja-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="apple.css?v=20261130-sat">
+  <link rel="stylesheet" href="apple.css?v=20261205-death">
   <link rel="stylesheet" href="calendar-notes.css?v=20261007-softpink">
   <link rel="stylesheet" href="reading.css?v=20261027-design10">
   <link rel="stylesheet" href="building-lookup.css?v=20261027-design10">
@@ -12804,8 +12804,7 @@ function deathDateText(death) {
 function renderResult() {
   const s = currentSaju;
   const ilgan = s.dStem;
-  const thisYear = new Date().getFullYear();
-  const age = thisYear - s.year;
+  const age = chartFocusDate(s).year - s.year;
   const samePillarsReport = findSamePillars60(s);
 
   let curDaeunIdx = 0;
@@ -12866,7 +12865,8 @@ function renderResult() {
                 stem: d.stem,
                 branch: d.branch,
                 ilgan,
-                isCurrent: orig === curDaeunIdx
+                isCurrent: orig === curDaeunIdx,
+                dataAttrs: s.death && orig === curDaeunIdx ? 'data-death="true"' : ''
               });
             }).join('')}
           </div>
@@ -13208,9 +13208,16 @@ function revealLuckItem(container, item) {
 }
 
 /* 처음 열 때 올해 세운과 이번 달 월운을 골라 일운 달력까지 바로 보인다. */
-function openCurrentYearMonth() {
+// 사망한 사람은 대운·세운·월운·일운을 사망일 기준으로 펼친다. 모르는 월·일은 null.
+function chartFocusDate(s) {
+  const m = s && s.death && String(s.death).match(/^(\d{4})(?:\.(\d{2})(?:\.(\d{2}))?)?/);
+  if (m) return { year: +m[1], month: m[2] ? +m[2] : null, day: m[3] ? +m[3] : null, death: true };
   const now = new Date();
-  const year = now.getFullYear(), month = now.getMonth() + 1;
+  return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate(), death: false };
+}
+
+function openCurrentYearMonth() {
+  const { year, month } = chartFocusDate(currentSaju);
   const seun = document.querySelector(`#seunScroll .luck-item[data-year="${year}"]`);
   if (!seun) return;
   selectedSeun = year; selectedWoon = null;
@@ -13249,8 +13256,8 @@ function renderSeun() {
             stem: g.stem,
             branch: g.branch,
             ilgan: s.dStem,
-            isCurrent: y === new Date().getFullYear(),
-            dataAttrs: 'data-year="' + y + '"'
+            isCurrent: y === chartFocusDate(s).year,
+            dataAttrs: 'data-year="' + y + '"' + (s.death && y === chartFocusDate(s).year ? ' data-death="true"' : '')
           });
         }).join('')}
       </div>
@@ -13292,7 +13299,8 @@ function renderWoon() {
             stem: g.stem,
             branch: g.branch,
             ilgan: s.dStem,
-            dataAttrs: 'data-year="' + y + '" data-month="' + m + '"'
+            dataAttrs: 'data-year="' + y + '" data-month="' + m + '"' +
+              (chartFocusDate(s).death && chartFocusDate(s).year === y && chartFocusDate(s).month === m ? ' data-death="true"' : '')
           });
         }).join('')}
       </div>
@@ -13317,8 +13325,8 @@ function renderDay() {
   const s = currentSaju;
   const daysInMonth = new Date(y, m, 0).getDate();
   const startWd = new Date(y, m - 1, 1).getDay();
-  const today = new Date();
-  const isThisMonth = today.getFullYear() === y && today.getMonth() + 1 === m;
+  const focus = chartFocusDate(s);
+  const isThisMonth = focus.year === y && focus.month === m && focus.day !== null;
   const wdNames = ['일','월','화','수','목','금','토'];
 
   let cells = '';
@@ -13336,10 +13344,10 @@ function renderDay() {
     const bE = BRANCH_EL[g.branch];
     const sT = SIPSIN_KOR[getSipsin(s.dStem, g.stem)];
     const sB = SIPSIN_KOR[getSipsin(s.dStem, JIJANGAN[g.branch][0])];
-    const isToday = isThisMonth && today.getDate() === d;
+    const isToday = isThisMonth && focus.day === d;
     const wdIdx = new Date(y, m - 1, d).getDay();
     const wdCls = wdIdx === 0 ? 'sun' : wdIdx === 6 ? 'sat' : '';
-    cells += `<button type="button" class="day-item ${wdCls} ${isToday?'today':''}" data-note-date="${window.ManseCalendarNotes.dateKey(y, m, d)}" data-year="${y}" data-month="${m}" data-day="${d}">
+    cells += `<button type="button" class="day-item ${wdCls} ${isToday ? (focus.death ? 'death-day' : 'today') : ''}" data-note-date="${window.ManseCalendarNotes.dateKey(y, m, d)}" data-year="${y}" data-month="${m}" data-day="${d}">
       <div class="d-num">${d}</div>
       <div class="d-han">
         <span class="d-s ${EL_CLASS[sE]}">${STEM[g.stem]}</span>
@@ -13352,7 +13360,7 @@ function renderDay() {
 
   $('#dayArea').innerHTML = `
     <div class="day-calendar" style="margin-top: 14px; padding-top: 14px; border-top: 1.5px solid var(--line);">
-      <div class="sub-luck-label">일운 <span class="meta">(${y}.${pad(m)})</span>${isThisMonth ? `<span class="today-chip">오늘 ${today.getDate()}일</span>` : ''}</div>
+      <div class="sub-luck-label">일운 <span class="meta">(${y}.${pad(m)})</span>${isThisMonth ? `<span class="today-chip${focus.death ? ' death-chip' : ''}">${focus.death ? '사망' : '오늘'} ${focus.day}일</span>` : ''}</div>
       <div class="day-grid" role="region" aria-label="${y}년 ${m}월 일운 달력" tabindex="0">${cells}</div>
       <p class="day-scroll-hint">좌우로 넘겨 날짜를 확인하세요</p>
       <p class="calendar-note-hint"><span class="date-note-mark" aria-hidden="true">✓</span>날짜를 눌러 메모 · 체크는 기록이 있는 날</p>
