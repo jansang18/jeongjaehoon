@@ -2703,7 +2703,7 @@ button.cal-title { min-height: 44px; border: 0; background: transparent; color: 
   box-shadow: 0 1px 4px rgba(0, 0, 0, .22) !important;
 }
 
-/* 동선: 입력 칸이 맨 위, 인물 검색·건물 조회는 그 아래 작게 */
+/* 동선: 입력 칸이 맨 위, 인물 검색·건물·회사 조회는 그 아래 작게 */
 .input-lookups { display: grid; gap: 8px; margin-top: 14px; }
 .input-lookups .person-search-btn,
 .input-lookups .lookup-trigger { margin-top: 0 !important; min-height: 48px !important; }

@@ -1,4 +1,6 @@
 // 만세력의 건물 날짜 조회 중계. 원 서버의 두 API는 CORS를 허용하지 않아 여기서 대신 부른다.
+// 회사 설립일(/manseCompanyLookup)은 company-gateway.mjs 가 같은 Worker에서 받는다.
+import companyLookup from './company-gateway.mjs';
 const UPSTREAM = 'https://chwimyeongseon-pungsu.netlify.app/.netlify/functions/';
 const ORIGINS = new Set([
   'https://jansang18.github.io',
@@ -9,6 +11,7 @@ const ORIGINS = new Set([
 
 export default {
   async fetch(request, env) {
+    if (new URL(request.url).pathname.endsWith('/manseCompanyLookup')) return companyLookup.fetch(request, env);
     const origin = request.headers.get('Origin');
     const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', Vary: 'Origin' };
     const reply = (body, status = 200) => Response.json(body, { status, headers });

@@ -1,4 +1,5 @@
 // 배포: cd server && npx wrangler deploy
+// 회사 설립일 키(공공데이터포털 일반 인증키 Decoding): cd server && npx wrangler secret put DATA_GO_KR_SERVICE_KEY
 {
   "name": "sineum-building",
   "main": "building-gateway.mjs",

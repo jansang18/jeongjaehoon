@@ -123,6 +123,12 @@
   .building-lookup-body { padding-inline: 12px; }
   .building-lookup .building-button { padding-inline: 12px; }
 }
+.lookup-pair { display: grid; gap: 8px; align-items: start; }
+.lookup-pair > .building-lookup { margin: 0; }
+.company-lookup .building-place[aria-pressed="true"] { border-color: var(--apple-accent); }
+@media (min-width: 760px) {
+  .lookup-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
 @media (prefers-contrast: more) {
   .building-lookup, .building-place, .building-lookup .building-button { border-color: currentColor; }
 }

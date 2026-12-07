@@ -1680,7 +1680,7 @@
   <link rel="stylesheet" href="apple.css?v=20261205-death">
   <link rel="stylesheet" href="calendar-notes.css?v=20261007-softpink">
   <link rel="stylesheet" href="reading.css?v=20261027-design10">
-  <link rel="stylesheet" href="building-lookup.css?v=20261027-design10">
+  <link rel="stylesheet" href="building-lookup.css?v=20261207-company">
   <script src="presentation.js?v=20261106-label"></script>
 </head>
 <body>
@@ -1756,6 +1756,7 @@
       <svg class="lookup-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
     </button>
 
+    <div class="lookup-pair">
     <details class="building-lookup" id="buildingLookup">
       <summary class="lookup-trigger"><svg class="lookup-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 21V3h14v18M3 21h18M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1"/></svg><span class="lookup-copy"><strong>건물 날짜 조회</strong><small class="building-summary-note">주소로 사용승인일 찾기</small></span><svg class="lookup-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></summary>
       <div class="building-lookup-body">
@@ -1782,6 +1783,30 @@
         </div>
       </div>
     </details>
+
+    <details class="building-lookup company-lookup" id="companyLookup">
+      <summary class="lookup-trigger"><svg class="lookup-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7"/><path d="M4 7h16v12H4z"/><path d="M4 12h16"/></svg><span class="lookup-copy"><strong>회사 설립일 조회</strong><small class="building-summary-note">회사명으로 설립일 찾기</small></span><svg class="lookup-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></summary>
+      <div class="building-lookup-body">
+        <form id="companyLookupForm">
+          <label for="companyQuery">회사명</label>
+          <div class="building-search-row">
+            <input class="input" id="companyQuery" type="search" maxlength="80" placeholder="예: 삼성전자, 카카오" autocomplete="organization" enterkeyhint="search" aria-describedby="companyStatus">
+            <button type="submit" id="companySearchBtn" class="building-button">조회</button>
+          </div>
+        </form>
+        <p id="companyStatus" class="building-status" role="status" aria-live="polite">회사를 선택하면 설립일 기준 만세력이 바로 열립니다.</p>
+        <div id="companyPlaces" class="building-places" aria-label="회사 검색 결과"></div>
+        <div id="companyResult" class="building-result" hidden>
+          <p id="companyName" class="building-result-name"></p>
+          <p id="companyAddress" class="building-result-address"></p>
+          <dl><div><dt>설립일</dt><dd><time id="companyFoundedOn"></time></dd></div></dl>
+          <p id="companySource" class="building-source"></p>
+          <p class="building-date-note">금융위원회 기업기본정보에 기록된 설립일입니다. 실제 창업일과 다를 수 있습니다.</p>
+          <button type="button" id="companyApplyBtn" class="building-button building-apply">이 회사 만세력 보기</button>
+        </div>
+      </div>
+    </details>
+    </div>
 
     </div>
 
@@ -12723,8 +12748,9 @@ function clearInErr() {
 onTap($('#calcBtn'), () => {
   const name = $('#inputName').value.trim();
   const buildingInput = window.jansangBuildingLookup?.getInputRecord();
-  // 건물 명식은 성별이 없어 기존 계산 기준을 유지한다. 사람 명식은 대운 방향이 갈리므로 꼭 고른다.
-  const gender = $('#segGender .active')?.dataset.val || (buildingInput ? 'M' : '');
+  const companyInput = window.jansangCompanyLookup?.getInputRecord();
+  // 건물·회사 명식은 성별이 없어 기존 계산 기준을 유지한다. 사람 명식은 대운 방향이 갈리므로 꼭 고른다.
+  const gender = $('#segGender .active')?.dataset.val || (buildingInput || companyInput ? 'M' : '');
   if (!gender) return showInErr('성별을 골라 주세요. 대운 방향이 성별로 달라집니다.', '#segGender');
   const calendar = $('#segCal .active').dataset.val;
   const birthRaw = $('#inBirth').value.trim();
@@ -12768,7 +12794,9 @@ onTap($('#calcBtn'), () => {
     saju.name = name || '이름 없음';
     saju.entered = { unknown, hour: h, minute: mi };
     const buildingRecord = window.jansangBuildingLookup?.getInputRecord();
+    const companyRecord = window.jansangCompanyLookup?.getInputRecord();
     if (buildingRecord) saju.buildingRegistry = buildingRecord;
+    if (companyRecord) saju.companyRegistry = companyRecord;
     if (psDeathInput && psDeathInput.name === name && psDeathInput.birth === birthRaw && calendar === 'solar') saju.death = psDeathInput.death;
     currentSaju = saju;
     selectedDaeun = null; selectedSeun = null; selectedWoon = null; selectedFortuneYear = null;
@@ -12816,15 +12844,15 @@ function renderResult() {
 
   const html = `
     <div class="oguk-card">
-    <div class="result-head view-head${s.buildingRegistry ? ' building-chart-head' : ''}">
-      <div class="name">${escapeHtml(MansePresentation.chartLabel(s, 'natal'))} ${s.buildingRegistry ? '' : `<span class="age-inline">(${s.death ? deathAgeLabel(s) : `만 ${age}세`})</span>`}</div>
+    <div class="result-head view-head${s.companyRegistry || s.buildingRegistry ? ' building-chart-head' : ''}">
+      <div class="name">${escapeHtml(MansePresentation.chartLabel(s, 'natal'))} ${s.companyRegistry || s.buildingRegistry ? '' : `<span class="age-inline">(${s.death ? deathAgeLabel(s) : `만 ${age}세`})</span>`}</div>
       <div class="info">
-        <span>${s.buildingRegistry ? '건물 · 사용승인일 기준' : s.gender === 'M' ? '남성' : '여성'}</span>
+        <span>${s.companyRegistry ? '회사 · 설립일 기준' : s.buildingRegistry ? '건물 · 사용승인일 기준' : s.gender === 'M' ? '남성' : '여성'}</span>
         <span>양력 ${s.year}.${pad(s.month)}.${pad(s.day)}${s.lunar ? ` / 음력 ${s.lunar.y}.${pad(s.lunar.m)}.${pad(s.lunar.d)}` : ''}</span>
         ${s.death ? `<span class="death-date">사망 ${escapeHtml(deathDateText(s.death))}</span>` : ''}
         <span>${s.unknown ? '시 모름' : `${BRANCH_KOR[s.hBranch]}시 (${pad(s.hour)}시 ${pad(s.minute)}분)`}${isHourAssumed(s) ? ' <span class="assumed-hour">가정 시주</span>' : ''}</span>
       </div>
-      ${s.buildingRegistry ? `<p class="building-chart-source">${escapeHtml(s.buildingRegistry.roadAddress || s.buildingRegistry.parcelAddress)}<br>${escapeHtml(s.buildingRegistry.source)} · 사용승인일 ${escapeHtml(s.buildingRegistry.approvalDate)}<br>대운·풀이는 기존 사주 설정을 기준으로 계산합니다.</p>` : ''}
+      ${s.companyRegistry ? `<p class="building-chart-source">${[s.companyRegistry.address, s.companyRegistry.market].filter(Boolean).map(escapeHtml).join(' · ')}${[s.companyRegistry.address, s.companyRegistry.market].filter(Boolean).length ? '<br>' : ''}${escapeHtml(s.companyRegistry.source)} · 설립일 ${escapeHtml(String(s.companyRegistry.foundedOn || '').replace(/-/g, '.'))}<br>대운·풀이는 기존 사주 설정을 기준으로 계산합니다.</p>` : s.buildingRegistry ? `<p class="building-chart-source">${escapeHtml(s.buildingRegistry.roadAddress || s.buildingRegistry.parcelAddress)}<br>${escapeHtml(s.buildingRegistry.source)} · 사용승인일 ${escapeHtml(s.buildingRegistry.approvalDate)}<br>대운·풀이는 기존 사주 설정을 기준으로 계산합니다.</p>` : ''}
     </div>
 
     <div class="result-body">
@@ -13802,7 +13830,7 @@ function makeSavedCard(record) {
 function hydrateSaved(rec) {
   try {
     const full = calcSaju({ year: rec.year, month: rec.month, day: rec.day, hour: rec.hour || 0, minute: rec.minute || 0, calendar: 'solar', gender: rec.gender, unknown: Boolean(rec.unknown) });
-    for (const key of ['id', 'name', 'memo', 'fav', 'savedAt', 'entered', 'buildingRegistry', 'death']) if (rec[key] !== undefined) full[key] = rec[key];
+    for (const key of ['id', 'name', 'memo', 'fav', 'savedAt', 'entered', 'buildingRegistry', 'companyRegistry', 'death']) if (rec[key] !== undefined) full[key] = rec[key];
     return full;
   } catch (e) { return rec; }
 }
@@ -14177,9 +14205,11 @@ function normalizeImportedRecord(input) {
     unknown
   });
   const buildingRegistry = window.jansangBuildingLookup?.restoreRecord(input.buildingRegistry, calculated);
+  const companyRegistry = window.jansangCompanyLookup?.restoreRecord(input.companyRegistry, calculated);
   return {
     ...calculated,
     ...(buildingRegistry ? { buildingRegistry } : {}),
+    ...(companyRegistry ? { companyRegistry } : {}),
     ...(typeof input.death === 'string' && DEATH_TEXT_RE.test(input.death) ? { death: input.death } : {}),
     id: typeof input.id === 'string' && /^[\w-]{1,64}$/.test(input.id) ? input.id : 'r_' + SavedStore.hash([input.name, year, month, day, hour, minute, unknown, gender].join('|')),
     name: (input.name || '이름 없음').trim().slice(0, 40) || '이름 없음',
@@ -16323,6 +16353,7 @@ clearLegacyAppCaching().catch((error) => {
 <script src="nav.js?v=20261106-savedback"></script>
 <script src="hanja-alignment.js?v=20261105-tools" defer></script>
 <script src="building-lookup.js?v=20261205-retry"></script>
+<script src="company-lookup.js?v=20261207-company"></script>
 <script src="reading-navigation.js?v=20261027-design10"></script>
 <script>
 // A scrollable narrow calendar needs a keyboard stop; a fitting grid should
