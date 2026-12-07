@@ -1,0 +1,3 @@
+# 공공데이터포털 → 금융위원회_기업기본정보 활용신청 후 받는 일반 인증키 (Decoding).
+# 이 파일을 server/.dev.vars 로 복사한 뒤 값을 채운다. .dev.vars 는 커밋하지 않는다.
+DATA_GO_KR_SERVICE_KEY=

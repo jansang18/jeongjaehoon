@@ -2,3 +2,5 @@
 output/
 node_modules/
 .npm-cache/
+server/.dev.vars
+.dev.vars

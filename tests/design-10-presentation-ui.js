@@ -19,7 +19,7 @@ const root = process.env.DESIGN_ROOT || path.resolve(__dirname, '..');
       await page.click('#themeToggleBtn');
       const flipped=await page.evaluate(()=>({dark:document.documentElement.classList.contains('dark'),body:document.body.classList.contains('dark')}));
       assert.equal(flipped.dark,flipped.body,'theme toggle root and body diverge');
-      assert.equal(await page.$$('.lookup-trigger').then(items=>items.length),2,'peer lookup actions must share one component');
+      assert.equal(await page.$$('.lookup-trigger').then(items=>items.length),3,'peer lookup actions must share one component');
       await page.evaluate(() => { if (!document.querySelector('#segGender .active')) document.querySelector('#segGender [data-val="M"]').click(); }); await page.click('#calcBtn');
       const fieldError = await page.$eval('#inBirth',field=>({invalid:field.getAttribute('aria-invalid'),linked:(field.getAttribute('aria-describedby')||'').split(' ').some(id=>document.getElementById(id)?.textContent.trim())}));
       assert.equal(fieldError.invalid,'true','invalid date must expose aria-invalid');
