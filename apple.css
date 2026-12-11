@@ -3439,3 +3439,38 @@ body.dark .segmented button.active {
 @media (prefers-reduced-motion: reduce) {
   .tab, .primary-btn, #view-input .input { transition: none !important; }
 }
+
+/* 만세력 정확도: 시간 보정 설정, 명식 아래 보정·절입 안내 */
+#segCal button { padding: 0 4px !important; min-width: 0 !important; }
+.time-prefs {
+  margin: 2px 0 14px;
+  border-radius: var(--apple-radius-group, 14px);
+  background: var(--apple-inset, transparent);
+  box-shadow: inset 0 0 0 1px var(--apple-separator);
+}
+.time-prefs > summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  font-size: 14px;
+  color: var(--apple-label);
+}
+.time-prefs > summary::-webkit-details-marker { display: none; }
+.time-prefs > summary::after { content: "›"; margin-left: auto; color: var(--apple-tertiary); transition: transform .15s; }
+.time-prefs[open] > summary::after { transform: rotate(90deg); }
+.time-prefs-title { font-weight: 700; }
+.time-prefs-summary { color: var(--apple-secondary); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.time-prefs-body { padding: 0 14px 12px; display: grid; gap: 10px; }
+.time-pref-row { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--apple-label); line-height: 1.45; }
+.time-pref-row input[type="checkbox"] { width: 20px; height: 20px; margin-top: 1px; flex: none; accent-color: var(--jj-red, var(--apple-accent)); }
+.time-pref-row small { display: block; color: var(--apple-secondary); font-size: 12.5px; margin-top: 2px; }
+.time-pref-jasi { flex-direction: column; align-items: stretch; }
+.time-pref-jasi .segmented { min-height: 44px !important; }
+.birth-notes { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; }
+.birth-note { font-size: 12.5px; color: var(--apple-secondary); line-height: 1.45; }
+.birth-note.jeolgi-note.is-close { color: var(--jj-red, var(--apple-accent)); font-weight: 600; }
+.cal-term small { color: var(--apple-tertiary); font-size: .85em; }

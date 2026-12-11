@@ -1677,7 +1677,7 @@
   }
 </style>
   <link rel="preload" href="noto-serif-kr-hanja-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="apple.css?v=20261211-noir">
+  <link rel="stylesheet" href="apple.css?v=20261211-manse">
   <link rel="stylesheet" href="calendar-notes.css?v=20261007-softpink">
   <link rel="stylesheet" href="reading.css?v=20261027-design10">
   <link rel="stylesheet" href="building-lookup.css?v=20261027-design10">
@@ -1728,6 +1728,7 @@
         <div class="segmented" id="segCal" role="radiogroup" aria-labelledby="segCalLabel">
           <button type="button" role="radio" aria-checked="true" data-val="solar" class="active">양력</button>
           <button type="button" role="radio" aria-checked="false" data-val="lunar">음력</button>
+          <button type="button" role="radio" aria-checked="false" data-val="leap" aria-label="음력 윤달">윤달</button>
         </div>
       </div>
     </div>
@@ -1745,6 +1746,21 @@
       </div>
     </div>
     </div>
+
+    <details class="time-prefs" id="timePrefs">
+      <summary><span class="time-prefs-title">시간 보정</span> <span class="time-prefs-summary" id="timePrefsSummary"></span></summary>
+      <div class="time-prefs-body">
+        <label class="time-pref-row"><input type="checkbox" id="prefDst" /> <span><b>서머타임·옛 표준시 반영</b><small>1948~51 · 1955~60 · 1987~88년 여름은 1시간 빼고, 1954~61년은 당시 표준시로 봅니다.</small></span></label>
+        <label class="time-pref-row"><input type="checkbox" id="prefLon" /> <span><b>경도 보정 −30분</b><small>한국 표준시와 서울의 해 시각 차이만큼 빼서 시주를 봅니다. 자시는 23:30부터입니다.</small></span></label>
+        <div class="time-pref-row time-pref-jasi">
+          <span><b>23시대 자시</b><small>야자시는 일주를 당일로 두고, 조자시는 다음 날 일주로 넘깁니다.</small></span>
+          <div class="segmented" id="segJasi">
+            <button type="button" data-val="ya">야자시</button>
+            <button type="button" data-val="jo">조자시</button>
+          </div>
+        </div>
+      </div>
+    </details>
 
     <button type="button" class="primary-btn" id="calcBtn">사주 펼치기</button>
     <div id="inErr" role="alert"></div>
@@ -11920,8 +11936,10 @@ Sigrid Niehaus|19641229|F|
     </div>
     <div style="font-size:13px; color:var(--text-sub); line-height:1.8; margin-top:12px; font-weight:500;">
       · 지원 기간 : 1026 ~ 2099년<br>
-      · 시주 계산 : 야자시 구분<br>
-      · 월주 기준 : 절기<br>
+      · 시주 계산 : 야자시(기본) / 조자시 선택<br>
+      · 시각 보정 : 서머타임·옛 표준시 반영, 경도 −30분 선택<br>
+      · 월주 기준 : 절입 시각(한국천문연구원 발표와 1분 안팎)<br>
+      · 음력 : 한국 음력, 윤달 입력 지원<br>
       · 대운 : 남양녀음 순행 / 남음녀양 역행<br>
       · 대운수 : 절입까지 일수 ÷ 3 반올림, 만 나이 기준<br>
       · 시각 미입력 : 정오 기준
@@ -11936,6 +11954,7 @@ Sigrid Niehaus|19641229|F|
 </div>
 
 <script src="korean-lunar-calendar.min.js"></script>
+<script src="calendar-data.js?v=20261211"></script>
 <script src="reading.js?v=2.3-design-system"></script>
 <script src="annual-reading.js"></script>
 <script src="unified-reading.js"></script>
@@ -12079,9 +12098,24 @@ function sunLon(jd) {
   return lon;
 }
 
+// 절입 시각표: 1025~2100년, 한국시(KST) 분 단위. 태양의 겉보기 황경을 정밀 계산해 만든 표로
+// 한국천문연구원 발표 시각과 1분 안에서 맞는다. 표 밖의 해는 아래 근사식을 쓴다.
+function jeolgiFromTable(year, targetLon) {
+  const data = typeof window !== 'undefined' && window.JANSANG_CALENDAR_DATA && window.JANSANG_CALENDAR_DATA.jeolgi;
+  if (!data || year < data.firstYear || year > data.lastYear) return null;
+  const i = JEOLGI_LON.indexOf(targetLon);
+  if (i < 0) return null;
+  const p = ((year - data.firstYear) * 12 + i) * 3;
+  const code = parseInt(data.data.slice(p, p + 3), 36);
+  if (!Number.isFinite(code)) return null;
+  return toJD(year, 1, 1) + (code - data.offset + data.base[i]) / 1440;
+}
+
 function findJeolgiJD(year, targetLon) {
   const cacheKey = `${year}:${targetLon}`;
   if (JEOLGI_JD_CACHE.has(cacheKey)) return JEOLGI_JD_CACHE.get(cacheKey);
+  const fromTable = jeolgiFromTable(year, targetLon);
+  if (fromTable !== null) { JEOLGI_JD_CACHE.set(cacheKey, fromTable); return fromTable; }
   const ms = [315,345,15,45,75,105,135,165,195,225,255,285];
   const mi = ms.indexOf(targetLon);
   const am = [2,3,4,5,6,7,8,9,10,11,12,1];
@@ -12106,7 +12140,8 @@ function getMonthBranch(jd, year) {
   const jg = [];
   for (let i = 0; i < 12; i++) jg.push({ jd: findJeolgiJD(year, JEOLGI_LON[i]), branch: JEOLGI_BRANCH[i] });
   jg.sort((a,b) => a.jd - b.jd);
-  if (jd < jg[0].jd) return { branch: 1 };
+  // 그해 소한 전(1월 초)은 전년 대설부터 이어지는 子월이다.
+  if (jd < jg[0].jd) return { branch: 0 };
   for (let i = 0; i < jg.length - 1; i++) {
     if (jd >= jg[i].jd && jd < jg[i+1].jd) return { branch: jg[i].branch };
   }
@@ -12181,7 +12216,74 @@ function legacySolarToLunar(y, m, d) {
   return { y: ly, m: lm, d: off + 1, isLeap: isL };
 }
 
+// 2051년 이후 한국 음력. 기존 표(LUN)는 중국 음력이라 2051~2099년에 한 달씩 어긋나는 구간이 있어,
+// 한국 표준시 기준 합삭·중기로 다시 만든 표(calendar-data.js)를 쓴다. 비트 형식은 LUN과 같다.
+function koLunarExt() {
+  const ext = typeof window !== 'undefined' && window.JANSANG_CALENDAR_DATA && window.JANSANG_CALENDAR_DATA.koLunarExt;
+  return ext && Array.isArray(ext.info) ? ext : null;
+}
+function extYearInfo(ext, ly) { return ext.info[ly - ext.firstYear]; }
+function extLeapMonth(info) { return info & 0xf; }
+function extMonthDays(info, m) { return (info & (0x10000 >> m)) ? 30 : 29; }
+function extLeapDays(info) { return extLeapMonth(info) ? ((info & 0x10000) ? 30 : 29) : 0; }
+function extYearDays(info) {
+  let total = 0;
+  for (let m = 1; m <= 12; m++) total += extMonthDays(info, m);
+  return total + extLeapDays(info);
+}
+function extLunarToSolar(ly, lm, ld, isLeap) {
+  const ext = koLunarExt();
+  if (!ext || ly < ext.firstYear || ly >= ext.firstYear + ext.info.length) return null;
+  if (![ly, lm, ld].every(Number.isInteger) || lm < 1 || lm > 12) return null;
+  const info = extYearInfo(ext, ly);
+  const leap = extLeapMonth(info);
+  if (isLeap && leap !== lm) return null;
+  const maxDay = isLeap ? extLeapDays(info) : extMonthDays(info, lm);
+  if (ld < 1 || ld > maxDay) return null;
+  let off = 0;
+  for (let y = ext.firstYear; y < ly; y++) off += extYearDays(extYearInfo(ext, y));
+  for (let m = 1; m < lm; m++) {
+    off += extMonthDays(info, m);
+    if (m === leap) off += extLeapDays(info);
+  }
+  if (isLeap) off += extMonthDays(info, lm);
+  off += ld - 1;
+  const d = fromJD(toJD(ext.anchor[0], ext.anchor[1], ext.anchor[2]) + off);
+  return { year: d.y, month: d.m, day: d.d };
+}
+function extSolarToLunar(y, m, d) {
+  const ext = koLunarExt();
+  if (!ext) return null;
+  let off = toJD(y, m, d) - toJD(ext.anchor[0], ext.anchor[1], ext.anchor[2]);
+  if (off < 0) return null;
+  let ly = ext.firstYear;
+  for (;;) {
+    if (ly >= ext.firstYear + ext.info.length) return null;
+    const days = extYearDays(extYearInfo(ext, ly));
+    if (off < days) break;
+    off -= days; ly++;
+  }
+  const info = extYearInfo(ext, ly);
+  const leap = extLeapMonth(info);
+  for (let lm = 1; lm <= 12; lm++) {
+    const dim = extMonthDays(info, lm);
+    if (off < dim) return { y: ly, m: lm, d: off + 1, isLeap: false };
+    off -= dim;
+    if (lm === leap) {
+      const ldim = extLeapDays(info);
+      if (off < ldim) return { y: ly, m: lm, d: off + 1, isLeap: true };
+      off -= ldim;
+    }
+  }
+  return null;
+}
+
 function lunarToSolar(ly, lm, ld, isLeap) {
+  if (ly >= 2050) {
+    // 음력 2050년 끝달은 양력 2051년으로 넘어가 라이브러리 범위를 벗어나므로 2050년부터 확장 표를 쓴다.
+    const ext = extLunarToSolar(ly, lm, ld, isLeap);
+    if (ext || koLunarExt()) return ext;
+  }
   if (ly >= 1000 && ly <= 2050 && typeof window.KoreanLunarCalendar === 'function') {
     const calendar = new window.KoreanLunarCalendar();
     if (!calendar.setLunarDate(ly, lm, ld, Boolean(isLeap))) return null;
@@ -12192,6 +12294,10 @@ function lunarToSolar(ly, lm, ld, isLeap) {
 }
 
 function solarToLunar(y, m, d) {
+  if (y > 2050) {
+    const ext = extSolarToLunar(y, m, d);
+    if (ext) return ext;
+  }
   if (y >= 1000 && y <= 2050 && typeof window.KoreanLunarCalendar === 'function') {
     const calendar = new window.KoreanLunarCalendar();
     if (!calendar.setSolarDate(y, m, d)) return null;
@@ -12201,28 +12307,113 @@ function solarToLunar(y, m, d) {
   return legacySolarToLunar(y, m, d);
 }
 
+/* 출생 시각 보정
+   - 서머타임·옛 표준시: 1908~1911년과 1954~1961년은 UTC+8:30, 1948~51·1955~60·1987~88년 여름은 서머타임이었다.
+     절입(년·월주)은 실제 순간(한국 표준시 UTC+9로 환산)으로 비교하고, 시주는 서머타임을 뺀 당시 표준시로 본다.
+   - 경도 보정: 한국 표준시 자오선(동경 135°)과 서울(약 127°) 차이만큼 30분을 빼 시주를 본다.
+   - 자시: 야자시는 23시대를 당일 일주에 두고 시주만 다음 날 子시(다음 날 일간 기준)로, 조자시는 23시부터 다음 날 일주로 본다. */
+const TIME_PREFS_KEY = 'jansang.timePrefs.v1';
+const TIME_PREFS_DEFAULT = { dst: true, lon: false, jasi: 'ya' };
+function normalizeTimePrefs(raw) {
+  const p = raw && typeof raw === 'object' ? raw : {};
+  return {
+    dst: p.dst !== false,
+    lon: p.lon === true,
+    jasi: p.jasi === 'jo' ? 'jo' : 'ya'
+  };
+}
+function getTimePrefs() {
+  try {
+    if (typeof localStorage === 'undefined') return { ...TIME_PREFS_DEFAULT };
+    return normalizeTimePrefs(JSON.parse(localStorage.getItem(TIME_PREFS_KEY) || 'null'));
+  } catch (e) { return { ...TIME_PREFS_DEFAULT }; }
+}
+function setTimePrefs(prefs) {
+  const next = normalizeTimePrefs(prefs);
+  try { if (typeof localStorage !== 'undefined') localStorage.setItem(TIME_PREFS_KEY, JSON.stringify(next)); } catch (e) {}
+  return next;
+}
+
+// [연, 시작 월, 시작 일, 시작 분, 끝 월, 끝 일, 끝 분] 모두 당시 벽시계 기준, 끝은 포함하지 않는다.
+const KR_DST = [
+  [1948, 6, 1, 0, 9, 13, 0], [1949, 4, 3, 0, 9, 11, 0], [1950, 4, 1, 0, 9, 10, 0], [1951, 5, 6, 0, 9, 9, 0],
+  [1955, 5, 5, 0, 9, 9, 0], [1956, 5, 20, 0, 9, 30, 0], [1957, 5, 5, 0, 9, 22, 0], [1958, 5, 4, 0, 9, 21, 0],
+  [1959, 5, 3, 0, 9, 20, 0], [1960, 5, 1, 0, 9, 18, 0],
+  [1987, 5, 10, 120, 10, 11, 180], [1988, 5, 8, 120, 10, 9, 180]
+];
+function koreaClockInfo(y, m, d, h, mi) {
+  const at = (yy, mm, dd, min) => toJD(yy, mm, dd) * 1440 + (min || 0);
+  const key = at(y, m, d, h * 60 + mi);
+  if (key < at(1908, 4, 1)) return null; // 표준시 이전(지방시)은 보정하지 않는다.
+  let base = 540;
+  if (key < at(1912, 1, 1)) base = 510;
+  else if (key >= at(1954, 3, 21) && key < at(1961, 8, 10)) base = 510;
+  let dst = 0;
+  for (const r of KR_DST) {
+    if (r[0] !== y) continue;
+    if (key >= at(r[0], r[1], r[2], r[3]) && key < at(r[0], r[4], r[5], r[6])) dst = 60;
+  }
+  return { base, dst, offset: base + dst };
+}
+
+function resolveBirthTime(year, month, day, hour, minute, unknown, prefsIn) {
+  const dateJD = toJD(year, month, day);
+  if (unknown) return { instantJD: dateJD + 0.5, dayJD: dateJD, hourStemDayJD: dateJD, hBranch: -1, adjust: null };
+  const prefs = normalizeTimePrefs(prefsIn);
+  const clock = hour * 60 + minute;
+  const info = prefs.dst ? koreaClockInfo(year, month, day, hour, minute) : null;
+  const toKst = info ? 540 - info.offset : 0;
+  const hourMin = prefs.lon ? clock + toKst - 30 : clock - (info ? info.dst : 0);
+  const shiftDays = Math.floor(hourMin / 1440);
+  const hm = hourMin - shiftDays * 1440;
+  const hh = Math.floor(hm / 60);
+  const hourDateJD = dateJD + shiftDays;
+  const hBranch = hourToBranch(hh);
+  const isLateJa = hh === 23;
+  const dayJD = hourDateJD + (isLateJa && prefs.jasi === 'jo' ? 1 : 0);
+  const notes = [];
+  if (info && info.dst) notes.push('서머타임 1시간 뺌');
+  if (info && info.base === 510) notes.push('당시 표준시 UTC+8:30');
+  if (prefs.lon) notes.push('경도 보정 −30분');
+  if (isLateJa) notes.push(prefs.jasi === 'jo' ? '조자시: 다음 날 일주' : '야자시: 시주는 다음 날 子시');
+  return {
+    instantJD: dateJD + (clock + toKst) / 1440,
+    dayJD,
+    hourStemDayJD: hourDateJD + (isLateJa ? 1 : 0),
+    hBranch,
+    adjust: {
+      notes,
+      hourClock: { hour: hh, minute: hm % 60 },
+      shifted: hm !== clock || shiftDays !== 0,
+      prefs
+    }
+  };
+}
+
 function calcSaju(opts) {
-  let { year, month, day, hour, minute, calendar, gender, unknown } = opts;
+  let { year, month, day, hour, minute, calendar, gender, unknown, isLeap, timePrefs } = opts;
   const inputCalendar = calendar === 'lunar' ? 'lunar' : 'solar';
   const inputDate = { year: Number(year), month: Number(month), day: Number(day) };
+  if (inputCalendar === 'lunar' && isLeap) inputDate.isLeap = true;
   let lunar = null;
   if (calendar === 'lunar') {
-    const sol = lunarToSolar(year, month, day, false);
-    if (!sol) throw new RangeError(`유효하지 않거나 지원 범위를 벗어난 음력 날짜입니다: ${year}-${month}-${day}`);
-    lunar = { y: year, m: month, d: day };
+    const sol = lunarToSolar(year, month, day, Boolean(isLeap));
+    if (!sol) throw new RangeError(`유효하지 않거나 지원 범위를 벗어난 음력 날짜입니다: ${year}-${month}-${day}${isLeap ? ' (윤달)' : ''}`);
+    lunar = { y: year, m: month, d: day, isLeap: Boolean(isLeap) };
     year = sol.year;
     month = sol.month;
     day = sol.day;
   } else lunar = solarToLunar(year, month, day);
 
-  const jd = toJD(year, month, day) + (unknown ? 0.5 : (hour + minute/60) / 24);
+  const time = resolveBirthTime(year, month, day, hour, minute, unknown, timePrefs || getTimePrefs());
+  const jd = time.instantJD;
   const yi = getYearStemBranch(jd, year);
   const mi = getMonthBranch(jd, year);
   const refStem = ((yi.useYear - 4) % 10 + 10) % 10;
   const mStem = getMonthStem(refStem, mi.branch);
-  const di = dayGanji(toJD(year, month, day));
+  const di = dayGanji(time.dayJD);
   let hBranch = -1, hStem = -1;
-  if (!unknown) { hBranch = hourToBranch(hour); hStem = getHourStem(di.stem, hBranch); }
+  if (!unknown) { hBranch = time.hBranch; hStem = getHourStem(dayGanji(time.hourStemDayJD).stem, hBranch); }
 
   const sipsin = {
     year: getSipsin(di.stem, yi.stem),
@@ -12257,8 +12448,25 @@ function calcSaju(opts) {
     dStem: di.stem, dBranch: di.branch,
     hStem, hBranch,
     sipsin, sipsinJi, ohaeng, interactions, shinsal, daeun, gongmang,
-    unknown, gender, jd
+    unknown, gender, jd,
+    timeAdjust: time.adjust,
+    jeolgiNear: nearbyJeolgi(jd, year)
   };
+}
+
+// 태어난 순간 앞뒤의 절입. 절입 가까이 태어난 명식은 월주가 바뀔 수 있어 실무에서 먼저 본다.
+function nearbyJeolgi(jd, year) {
+  const list = [];
+  for (let y = year - 1; y <= year + 1; y++) {
+    for (let i = 0; i < 12; i++) list.push({ jd: findJeolgiJD(y, JEOLGI_LON[i]), index: i });
+  }
+  list.sort((a, b) => a.jd - b.jd);
+  let prev = null, next = null;
+  for (const item of list) {
+    if (item.jd <= jd) prev = item;
+    else { next = item; break; }
+  }
+  return { prev, next };
 }
 
 function getDatePillars(year, month, day, timeFraction = 0.5) {
@@ -12712,7 +12920,9 @@ onTap($('#calcBtn'), () => {
   // 건물 명식은 성별이 없어 기존 계산 기준을 유지한다. 사람 명식은 대운 방향이 갈리므로 꼭 고른다.
   const gender = $('#segGender .active')?.dataset.val || (buildingInput ? 'M' : '');
   if (!gender) return showInErr('성별을 골라 주세요. 대운 방향이 성별로 달라집니다.', '#segGender');
-  const calendar = $('#segCal .active').dataset.val;
+  const calVal = $('#segCal .active').dataset.val;
+  const calendar = calVal === 'solar' ? 'solar' : 'lunar';
+  const isLeap = calVal === 'leap';
   const birthRaw = $('#inBirth').value.trim();
   const timeRaw = $('#inTime').value.trim();
 
@@ -12745,12 +12955,15 @@ onTap($('#calcBtn'), () => {
   if (d < 1 || d > lastDay) {
     return showInErr(`${y}년 ${m}월은 ${lastDay}일까지 있습니다 (입력: ${d}일)`, '#inBirth');
   }
-  if (calendar === 'lunar' && !lunarToSolar(y, m, d, false)) {
+  if (calendar === 'lunar' && !lunarToSolar(y, m, d, isLeap)) {
+    if (isLeap && lunarToSolar(y, m, d, false)) {
+      return showInErr(`${y}년 음력 ${m}월에는 윤달이 없습니다. 평달이면 '음력'을 골라 주세요.`, '#inBirth');
+    }
     return showInErr('유효한 음력 날짜인지 확인해 주세요. 음력 입력은 1026년부터 2099년까지 지원합니다.', '#inBirth');
   }
   clearInErr();
   try {
-    const saju = calcSaju({ year: y, month: m, day: d, hour: h, minute: mi, calendar, gender, unknown });
+    const saju = calcSaju({ year: y, month: m, day: d, hour: h, minute: mi, calendar, isLeap, gender, unknown });
     saju.name = name || '이름 없음';
     saju.entered = { unknown, hour: h, minute: mi };
     const buildingRecord = window.jansangBuildingLookup?.getInputRecord();
@@ -12768,6 +12981,33 @@ onTap($('#calcBtn'), () => {
     window.scrollTo({top: 0, behavior: 'smooth'});
   } catch (e) { console.error(e); alert('계산 오류: ' + e.message); }
 });
+
+// 시간 보정 설정: 기기에 저장하고, 다음 계산부터 적용한다.
+(function bindTimePrefs() {
+  const box = document.getElementById('timePrefs');
+  if (!box) return;
+  const dst = document.getElementById('prefDst');
+  const lon = document.getElementById('prefLon');
+  const jasi = document.getElementById('segJasi');
+  const summary = document.getElementById('timePrefsSummary');
+  const paint = () => {
+    const p = getTimePrefs();
+    dst.checked = p.dst;
+    lon.checked = p.lon;
+    jasi.querySelectorAll('button').forEach(b => {
+      const on = b.dataset.val === p.jasi;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+    summary.textContent = [p.dst ? '서머타임 반영' : '서머타임 안 봄', p.lon ? '경도 −30분' : '', p.jasi === 'jo' ? '조자시' : '야자시'].filter(Boolean).join(' · ');
+  };
+  const save = patch => { setTimePrefs({ ...getTimePrefs(), ...patch }); paint(); };
+  dst.addEventListener('change', () => save({ dst: dst.checked }));
+  lon.addEventListener('change', () => save({ lon: lon.checked }));
+  jasi.querySelectorAll('button').forEach(b => onTap(b, () => save({ jasi: b.dataset.val })));
+  paint();
+})();
 
 // 사망일(1979.10.26 / 1979.10 / 1979년)로 사망 당시 만 나이. 월·일을 모르면 연도 차이만 쓴다.
 function deathAgeLabel(s) {
@@ -12806,10 +13046,11 @@ function renderResult() {
       <div class="name">${escapeHtml(MansePresentation.chartLabel(s, 'natal'))} ${s.buildingRegistry ? '' : `<span class="age-inline">(${s.death ? deathAgeLabel(s) : `만 ${age}세`})</span>`}</div>
       <div class="info">
         <span>${s.buildingRegistry ? '건물 · 사용승인일 기준' : s.gender === 'M' ? '남성' : '여성'}</span>
-        <span>양력 ${s.year}.${pad(s.month)}.${pad(s.day)}${s.lunar ? ` / 음력 ${s.lunar.y}.${pad(s.lunar.m)}.${pad(s.lunar.d)}` : ''}</span>
+        <span>양력 ${s.year}.${pad(s.month)}.${pad(s.day)}${s.lunar ? ` / 음력 ${s.lunar.isLeap ? '윤 ' : ''}${s.lunar.y}.${pad(s.lunar.m)}.${pad(s.lunar.d)}` : ''}</span>
         ${s.death ? `<span class="death-date">사망 ${escapeHtml(deathDateText(s.death))}</span>` : ''}
         <span>${s.unknown ? '시 모름' : `${BRANCH_KOR[s.hBranch]}시 (${pad(s.hour)}시 ${pad(s.minute)}분)`}${isHourAssumed(s) ? ' <span class="assumed-hour">가정 시주</span>' : ''}</span>
       </div>
+      ${renderBirthTimeNotes(s)}
       ${s.buildingRegistry ? `<p class="building-chart-source">${escapeHtml(s.buildingRegistry.roadAddress || s.buildingRegistry.parcelAddress)}<br>${escapeHtml(s.buildingRegistry.source)} · 사용승인일 ${escapeHtml(s.buildingRegistry.approvalDate)}<br>대운·풀이는 기존 사주 설정을 기준으로 계산합니다.</p>` : ''}
     </div>
 
@@ -12892,6 +13133,40 @@ function renderResult() {
   if (printBtn) printBtn.addEventListener('click', () => window.print());
 }
 
+function jeolgiClockText(jd) {
+  const total = Math.round(jd * 1440);
+  const dayJD = Math.floor(total / 1440);
+  const min = total - dayJD * 1440;
+  const d = fromJD(dayJD);
+  return `${d.y}.${pad(d.m)}.${pad(d.d)} ${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
+}
+
+// 명식 머리글 아래: 시각 보정 내용과 앞뒤 절입. 절입이 3일 안이면 강조해 월주 경계를 알린다.
+function renderBirthTimeNotes(s) {
+  if (s.buildingRegistry) return '';
+  const parts = [];
+  const adj = s.timeAdjust;
+  if (adj && adj.notes && adj.notes.length) {
+    const clock = adj.shifted ? ` → 시주 기준 ${pad(adj.hourClock.hour)}:${pad(adj.hourClock.minute)}` : '';
+    parts.push(`<span class="birth-note">${escapeHtml(adj.notes.join(' · '))}${clock}</span>`);
+  }
+  const near = s.jeolgiNear;
+  if (near && near.prev && near.next) {
+    const toPrev = s.jd - near.prev.jd;
+    const toNext = near.next.jd - s.jd;
+    const close = Math.min(toPrev, toNext) < 3;
+    parts.push(`<span class="birth-note jeolgi-note${close ? ' is-close' : ''}">${JEOLGI_NAMES[near.prev.index]} ${jeolgiClockText(near.prev.jd)} 지나 ${formatSpan(toPrev)} · ${JEOLGI_NAMES[near.next.index]}까지 ${formatSpan(toNext)}</span>`);
+  }
+  return parts.length ? `<div class="birth-notes">${parts.join('')}</div>` : '';
+}
+function formatSpan(days) {
+  const mins = Math.round(days * 1440);
+  if (mins < 60) return `${mins}분`;
+  if (mins < 1440) return `${Math.floor(mins / 60)}시간 ${mins % 60}분`;
+  const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60);
+  return h ? `${d}일 ${h}시간` : `${d}일`;
+}
+
 function isHourAssumed(s) {
   if (!s.entered) return false;
   if (s.entered.unknown !== Boolean(s.unknown)) return true;
@@ -12899,19 +13174,32 @@ function isHourAssumed(s) {
 }
 
 const HOUR_RANGES = ['23–01','01–03','03–05','05–07','07–09','09–11','11–13','13–15','15–17','17–19','19–21','21–23'];
+function hourRangeLabel(i) {
+  if (!getTimePrefs().lon) return `${HOUR_RANGES[i]}시`;
+  const start = (i * 2 + 23) % 24, end = (i * 2 + 1) % 24;
+  return `${pad(start)}:30–${pad(end)}:30`;
+}
 function renderHourPicker(s) {
   const entered = s.entered;
   const resetLabel = entered && !entered.unknown ? `입력값 ${pad(entered.hour)}:${pad(entered.minute)}로 되돌리기` : '입력값으로 되돌리기';
   return `<div class="hour-picker" id="hourPicker" hidden>
     <p class="hour-picker-title">시주를 바꿔 봅니다. 입력한 생년월일은 그대로입니다.</p>
     <div class="hour-picker-grid">
-      ${BRANCH.map((b, i) => `<button type="button" class="hour-option${s.hBranch === i ? ' selected' : ''}" data-branch="${i}" aria-pressed="${s.hBranch === i}"><span class="han-inline">${b}</span> ${BRANCH_KOR[i]}시<small>${HOUR_RANGES[i]}시</small></button>`).join('')}
+      ${BRANCH.map((b, i) => `<button type="button" class="hour-option${s.hBranch === i ? ' selected' : ''}" data-branch="${i}" aria-pressed="${s.hBranch === i}"><span class="han-inline">${b}</span> ${BRANCH_KOR[i]}시<small>${hourRangeLabel(i)}</small></button>`).join('')}
     </div>
     <div class="hour-picker-actions">
       ${isHourAssumed(s) ? `<button type="button" class="hour-action" data-hour-action="reset">${resetLabel}</button>` : ''}
       ${s.unknown ? '' : '<button type="button" class="hour-action" data-hour-action="unknown">시 모름으로</button>'}
     </div>
   </div>`;
+}
+
+function pickerClockForBranch(s, branch) {
+  const center = branch * 120;
+  const probe = resolveBirthTime(s.year, s.month, s.day, Math.floor(center / 60), 0, false, getTimePrefs());
+  const shift = probe.adjust ? center - (probe.adjust.hourClock.hour * 60 + probe.adjust.hourClock.minute) : 0;
+  const clock = Math.min(23 * 60 + 59, Math.max(0, center + shift));
+  return { hour: Math.floor(clock / 60), minute: clock % 60 };
 }
 
 function applyHour(s, unknown, hour, minute) {
@@ -12946,8 +13234,10 @@ function bindHourPicker() {
     const option = event.target.closest('[data-branch]');
     if (option) {
       const branch = Number(option.dataset.branch);
-      // 대표 시각: 자시 23시, 나머지는 시진의 첫 시각
-      applyHour(s, false, branch === 0 ? 23 : branch * 2 - 1, 0);
+      // 대표 시각: 시진의 한가운데(자시 0시, 축시 2시 …). 서머타임·경도 보정이 켜져 있으면
+      // 그만큼 벽시계 시각을 되돌려, 고른 시진이 그대로 나오게 한다.
+      const t = pickerClockForBranch(s, branch);
+      applyHour(s, false, t.hour, t.minute);
       return;
     }
     const action = event.target.closest('[data-hour-action]')?.dataset.hourAction;
@@ -14403,12 +14693,22 @@ function renderCalendarTerm() {
   if (!line) return;
   const index = calM === 1 ? 11 : calM - 2;
   const jd = findJeolgiJD(calY, JEOLGI_LON[index]);
-  const date = fromJD(Math.floor(jd));
-  const minutes = Math.floor((jd - Math.floor(jd)) * 1440);
+  // 한국 표준시(UTC+9) 순간을 그 시절 벽시계로 바꿔 보여 준다(서머타임·UTC+8:30 시기).
+  const kstMin = Math.round(jd * 1440);
+  let clockMin = kstMin;
+  for (let k = 0; k < 2; k++) {
+    const dd = fromJD(Math.floor(clockMin / 1440));
+    const mm = clockMin - Math.floor(clockMin / 1440) * 1440;
+    const info = koreaClockInfo(dd.y, dd.m, dd.d, Math.floor(mm / 60), mm % 60);
+    clockMin = kstMin + (info ? info.offset - 540 : 0);
+  }
+  const date = fromJD(Math.floor(clockMin / 1440));
+  const minutes = clockMin - Math.floor(clockMin / 1440) * 1440;
+  const clockNote = clockMin !== kstMin ? ' <small>(당시 시계)</small>' : '';
   const yi = getYearStemBranch(jd + 0.001, calY);
   const branch = JEOLGI_BRANCH[index];
   const stem = getMonthStem(((yi.useYear - 4) % 10 + 10) % 10, branch);
-  line.innerHTML = `<b>${JEOLGI_NAMES[index]}</b> ${date.m}월 ${date.d}일 ${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)} · <span class="han-inline">${STEM[stem]}${BRANCH[branch]}</span>월 시작`;
+  line.innerHTML = `<b>${JEOLGI_NAMES[index]}</b> ${date.m}월 ${date.d}일 ${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}${clockNote} · <span class="han-inline">${STEM[stem]}${BRANCH[branch]}</span>월 시작`;
 }
 
 function renderCalDayDetail() {
@@ -15530,7 +15830,7 @@ function getSameBirthdayComparisonDate(saju) {
   sameBirthdayExactDateKey(date);
   const inputCalendar = saju.inputCalendar === 'lunar' ? 'lunar' : 'solar';
   const fallbackInput = inputCalendar === 'lunar' && saju.lunar
-    ? { year: Number(saju.lunar.y), month: Number(saju.lunar.m), day: Number(saju.lunar.d) }
+    ? { year: Number(saju.lunar.y), month: Number(saju.lunar.m), day: Number(saju.lunar.d), isLeap: Boolean(saju.lunar.isLeap) }
     : date;
   const storedInput = saju.inputDate && typeof saju.inputDate === 'object' ? saju.inputDate : fallbackInput;
   const inputDate = {
@@ -15548,7 +15848,7 @@ function getSameBirthdayComparisonDate(saju) {
     inputCalendar,
     inputDate,
     label: inputCalendar === 'lunar'
-      ? `음력 ${inputDate.year}.${pad(inputDate.month)}.${pad(inputDate.day)} 입력 → ${solarLabel}`
+      ? `음력 ${storedInput.isLeap ? '윤 ' : ''}${inputDate.year}.${pad(inputDate.month)}.${pad(inputDate.day)} 입력 → ${solarLabel}`
       : solarLabel
   };
 }
