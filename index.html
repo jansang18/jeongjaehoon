@@ -7,7 +7,7 @@
 (function () {
   var selected;
   try { selected = localStorage.getItem('saju_theme') || localStorage.getItem('theme'); } catch (error) {}
-  selected = 'dark'; // 2026-11-28 먹밤 하나로 고정
+  selected = 'light'; // 2026-12-12 시안 A: 한지 바탕 하나로 고정
   document.documentElement.classList.toggle('dark', selected === 'dark');
   document.documentElement.dataset.theme = selected;
   document.documentElement.style.colorScheme = selected;
@@ -27,7 +27,7 @@
 <meta property="og:url" content="https://jansang18.github.io/jeongjaehoon/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0a0a0b">
+<meta name="theme-color" content="#f2ebdd">
 <!-- iOS PWA (홈화면 추가시 앱처럼 작동) -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1677,10 +1677,11 @@
   }
 </style>
   <link rel="preload" href="noto-serif-kr-hanja-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="apple.css?v=20261211-manse">
+  <link rel="stylesheet" href="apple.css?v=20261212-skin">
   <link rel="stylesheet" href="calendar-notes.css?v=20261007-softpink">
   <link rel="stylesheet" href="reading.css?v=20261027-design10">
   <link rel="stylesheet" href="building-lookup.css?v=20261027-design10">
+  <link rel="stylesheet" href="skin.css?v=20261212-hanji">
   <script src="presentation.js?v=20261106-label"></script>
 </head>
 <body>
@@ -14865,7 +14866,7 @@ function applyTheme(theme) {
     if (moon) moon.style.display = '';
   }
 }
-(function initTheme() { applyTheme('dark'); })();
+(function initTheme() { applyTheme('light'); })();
 const themeBtn = document.getElementById('themeToggleBtn');
 if (themeBtn) {
   onTap(themeBtn, async () => {

@@ -1,0 +1,463 @@
+/* ================================================================
+   殘像 · 시안 A 「한지와 먹」
+   밝은 한지 바탕에 먹으로 쓴 큰 글자, 주홍 낙관 하나.
+   원국은 걸어 놓은 족자처럼 세로 기둥을 크게 세우고, 글자가 먹처럼 번지며 나타난다.
+   계산·기능은 건드리지 않고 보이는 것만 바꾼다. 누르는 영역은 44px 이상 유지.
+   ================================================================ */
+:root, :root.dark, body, body.dark, html body {
+  color-scheme: light;
+  --sk-paper: #f2ebdd;
+  --sk-paper-2: #e9dfcb;
+  --sk-card: #f8f3e8;
+  --sk-ink: #15120e;
+  --sk-ink-2: #3d362d;
+  --sk-muted: #847866;
+  --sk-hair: rgba(21, 18, 14, .14);
+  --sk-hair-2: rgba(21, 18, 14, .28);
+  --sk-seal: #b8321f;
+  --sk-seal-deep: #8c2314;
+  --jj-red: var(--sk-seal);
+  --apple-bg: var(--sk-paper);
+  --apple-surface: var(--sk-card);
+  --apple-surface-2: var(--sk-paper-2);
+  --apple-inset: #efe7d7;
+  --apple-label: var(--sk-ink);
+  --apple-secondary: #5c5346;
+  --apple-tertiary: var(--sk-muted);
+  --apple-separator: var(--sk-hair);
+  --apple-separator-strong: var(--sk-hair-2);
+  --apple-accent: var(--sk-seal);
+  --apple-on-accent: #fffaf2;
+  --apple-focus: var(--sk-seal);
+  --app-error: #a32a1c;
+  /* 오행: 먹에 물감을 섞은 색. 글자색으로 쓰고 바탕은 아주 옅게 */
+  --apple-wood-foreground: #24603f;
+  --apple-fire-foreground: #b02e1c;
+  --apple-earth-foreground: #8a6413;
+  --apple-metal-foreground: #5d6468;
+  --apple-water-foreground: #1d3f63;
+  --apple-wood-surface: rgba(36, 96, 63, .07);
+  --apple-fire-surface: rgba(176, 46, 28, .07);
+  --apple-earth-surface: rgba(138, 100, 19, .08);
+  --apple-metal-surface: rgba(93, 100, 104, .07);
+  --apple-water-surface: rgba(29, 63, 99, .07);
+  --sk-serif: "Jansang Hanja", "Noto Serif KR", "Noto Serif CJK KR", "Source Han Serif K", "AppleMyungjo", "Batang", serif;
+}
+
+/* 바탕: 한지 결 (가로 섬유 + 옅은 얼룩) */
+html body {
+  background-color: var(--sk-paper) !important;
+  background-image:
+    radial-gradient(1200px 600px at 85% -10%, rgba(184, 50, 31, .06), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(21, 18, 14, .05), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(120, 96, 60, .025) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(0deg, rgba(120, 96, 60, .03) 0 1px, transparent 1px 3px) !important;
+  background-size: auto !important;
+  background-attachment: fixed !important;
+  color: var(--sk-ink) !important;
+}
+/* 붓글씨 殘像을 바탕 오른쪽 아래에 먹 자국처럼 */
+body::after {
+  content: "";
+  position: fixed;
+  right: -4vw;
+  bottom: -6vh;
+  z-index: 0;
+  width: min(80vw, 900px);
+  aspect-ratio: 2.2 / 1;
+  background: var(--sk-ink);
+  opacity: .05;
+  -webkit-mask: url("jansang-calligraphy-brush.webp") center / contain no-repeat;
+  mask: url("jansang-calligraphy-brush.webp") center / contain no-repeat;
+  pointer-events: none;
+}
+.app { position: relative; z-index: 1; }
+
+/* ---------- 머리와 탭 ---------- */
+html body .app > .top-bar { border-bottom: 1px solid var(--sk-hair-2) !important; background: transparent !important; }
+html body .top-bar .title,
+html body .top-bar .title .title-sub { color: var(--sk-ink) !important; }
+html body .top-bar .title .brand-main { font-family: var(--sk-serif) !important; font-size: 1.2em; font-weight: 900; }
+html body .top-bar .title .title-sub { font-family: var(--sk-serif) !important; letter-spacing: .14em !important; font-weight: 700; }
+html body .brand-seal {
+  background: var(--sk-seal) !important;
+  color: #fff4ea !important;
+  border-radius: 3px !important;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 240, 225, .45) !important;
+  transform: rotate(-4deg);
+}
+html body .icon-btn { color: var(--sk-ink) !important; }
+html body .app > .tabs { border-bottom: 0 !important; background: transparent !important; }
+html body .tab { color: var(--sk-muted) !important; font-family: var(--sk-serif); font-weight: 700 !important; letter-spacing: .2em; }
+html body .tab.active { color: var(--sk-ink) !important; }
+html body .tab.active::after { background: var(--sk-seal) !important; height: 3px !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* ---------- 화면 제목 ---------- */
+html body .view-head h2 { color: var(--sk-ink) !important; font-family: var(--sk-serif) !important; letter-spacing: .3em !important; text-indent: .3em; }
+html body .view-kicker { color: var(--sk-seal) !important; font-family: var(--sk-serif); letter-spacing: .5em; }
+
+/* ---------- 첫 화면: 큰 세로 제목 + 오른쪽 입력 ---------- */
+html body #view-input .input-head {
+  position: relative;
+  display: grid !important;
+  justify-items: center;
+  gap: 6px;
+  padding: 18px 0 18px !important;
+  margin-bottom: 8px;
+  border-bottom: 0 !important;
+}
+html body #view-input .input-head .view-kicker {
+  font-size: clamp(44px, 13vw, 64px) !important;
+  font-weight: 900 !important;
+  line-height: 1.05;
+  letter-spacing: .08em !important;
+  text-indent: .08em;
+  color: var(--sk-ink) !important;
+  margin: 0 !important;
+}
+html body #view-input .input-head h2 {
+  font-size: 15px !important;
+  letter-spacing: .6em !important;
+  text-indent: .6em;
+  color: var(--sk-muted) !important;
+  font-weight: 700 !important;
+}
+html body #view-input .input-head::after {
+  content: "殘像";
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: 8px;
+  background: var(--sk-seal);
+  color: #fff4ea;
+  font-family: var(--sk-serif);
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0;
+  writing-mode: vertical-rl;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px rgba(255, 240, 225, .45);
+  transform: rotate(-5deg);
+}
+@media (min-width: 880px) {
+  html body #view-input:not([hidden]) {
+    display: grid !important;
+    grid-template-columns: minmax(260px, .8fr) minmax(0, 1.2fr);
+    column-gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+    padding-top: 28px !important;
+  }
+  html body #view-input:not([hidden]) > * { grid-column: 2; }
+  html body #view-input:not([hidden]) > .input-head {
+    grid-column: 1;
+    grid-row: 1 / span 8;
+    align-self: stretch;
+    min-height: 560px;
+    display: flex !important;
+    flex-direction: row-reverse;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 22px;
+    padding: 8px 0 0 !important;
+    border-right: 1px solid var(--sk-hair-2) !important;
+  }
+  html body #view-input .input-head .view-kicker {
+    writing-mode: vertical-rl;
+    font-size: clamp(84px, 9vw, 128px) !important;
+    letter-spacing: .12em !important;
+    text-indent: 0;
+    line-height: 1;
+  }
+  html body #view-input .input-head h2 {
+    writing-mode: vertical-rl;
+    font-size: 17px !important;
+    letter-spacing: .7em !important;
+    text-indent: 0;
+    margin-top: 10px !important;
+  }
+  html body #view-input .input-head::after {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    width: 54px;
+    height: 54px;
+    font-size: 17px;
+    transform: translateX(-50%) rotate(-5deg);
+  }
+}
+
+/* 입력 판: 종이 위 줄 쳐진 서식 */
+html body .input-card,
+html body .oguk-card,
+html body .same-pillars-card,
+html body .saved-card,
+html body .day-detail,
+html body .cal-grid {
+  background: var(--sk-card) !important;
+  border: 1px solid var(--sk-hair-2) !important;
+  border-radius: 4px !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 24px 40px -32px rgba(60, 40, 20, .45) !important;
+}
+html body .input-card::before,
+html body .oguk-card::before,
+html body .same-pillars-card::before { content: none !important; }
+html body #view-input .field-label { color: var(--sk-ink-2) !important; font-size: 12px !important; font-weight: 700 !important; letter-spacing: .2em; }
+html body #view-input .input {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1.5px solid var(--sk-hair-2) !important;
+  border-radius: 0 !important;
+  color: var(--sk-ink) !important;
+  font-size: 20px !important;
+  font-family: var(--sk-serif);
+  letter-spacing: .08em;
+  font-variant-numeric: tabular-nums;
+  box-shadow: none !important;
+  transition: border-color .2s ease;
+}
+html body #view-input .input::placeholder { color: #b5aa98; }
+html body #view-input .input:focus,
+html body #view-input .input:focus-visible { outline: none !important; border-bottom-color: var(--sk-seal) !important; box-shadow: 0 2px 0 -.5px var(--sk-seal) !important; }
+html body .segmented {
+  background: transparent !important;
+  border: 1.5px solid var(--sk-ink) !important;
+  border-radius: 3px !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+html body .segmented button {
+  color: var(--sk-ink) !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  font-weight: 700 !important;
+  letter-spacing: .14em;
+  box-shadow: none !important;
+}
+html body .segmented button + button { border-left: 1px solid var(--sk-hair-2) !important; }
+html body .segmented button.active,
+html body.dark .segmented button.active {
+  background: var(--sk-ink) !important;
+  color: var(--sk-paper) !important;
+  box-shadow: none !important;
+}
+html body .time-prefs { background: transparent !important; box-shadow: none !important; border: 1px dashed var(--sk-hair-2); border-radius: 4px !important; }
+
+/* 주 버튼: 먹 한 획. 누르면 주홍이 번진다 */
+html body .primary-btn {
+  position: relative;
+  overflow: hidden;
+  min-height: 60px !important;
+  background: var(--sk-ink) !important;
+  color: var(--sk-paper) !important;
+  border: 0 !important;
+  border-radius: 3px !important;
+  font-family: var(--sk-serif);
+  font-size: 19px !important;
+  font-weight: 900 !important;
+  letter-spacing: .5em !important;
+  text-indent: .5em;
+  box-shadow: 0 14px 26px -18px rgba(21, 18, 14, .9) !important;
+  text-shadow: none !important;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html body .primary-btn:hover { background: #2a241c !important; }
+}
+html body .primary-btn:active { background: var(--sk-seal-deep) !important; }
+
+html body .lookup-trigger,
+html body .building-lookup {
+  background: transparent !important;
+  border: 1px solid var(--sk-hair-2) !important;
+  border-radius: 4px !important;
+}
+html body .lookup-icon, html body .lookup-chevron { color: var(--sk-seal) !important; }
+html body .lookup-copy strong { color: var(--sk-ink) !important; letter-spacing: .06em; }
+html body .lookup-copy small { color: var(--sk-muted) !important; }
+@media (min-width: 560px) {
+  html body .input-lookups { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  html body .input-lookups .building-lookup[open] { grid-column: 1 / -1; }
+}
+
+/* ---------- 원국: 걸어 놓은 족자 ---------- */
+html body .oguk-card { padding: 22px clamp(12px, 3vw, 36px) 18px !important; }
+html body .result-head .name {
+  font-family: var(--sk-serif) !important;
+  font-size: clamp(26px, 4vw, 34px) !important;
+  font-weight: 900 !important;
+  letter-spacing: .16em;
+  color: var(--sk-ink) !important;
+}
+html body .result-head .name .age-inline { font-family: var(--app-font-ui); letter-spacing: 0 !important; color: var(--sk-muted) !important; font-size: 14px !important; font-weight: 500; }
+html body .result-head .info { color: var(--sk-ink-2) !important; }
+
+html body .result-left .pillars-4,
+html body .pillars-4 {
+  width: min(680px, 100%) !important;
+  max-width: 680px !important;
+  gap: 0 !important;
+  margin-top: 10px !important;
+  border-top: 2px solid var(--sk-ink);
+  border-bottom: 2px solid var(--sk-ink);
+  padding-block: 10px 6px;
+}
+html body .pillars-4 > .pillar-col { position: relative; padding-inline: clamp(2px, 1vw, 10px); }
+html body .pillars-4 > .pillar-col + .pillar-col { border-left: 1px solid var(--sk-hair-2); }
+html body .pillar-title {
+  font-family: var(--sk-serif);
+  font-weight: 900 !important;
+  letter-spacing: .3em;
+  color: var(--sk-ink) !important;
+}
+html body .pillar-sipsin-top,
+html body .pillar-sipsin-bot { color: var(--sk-ink-2) !important; font-weight: 700 !important; }
+html body .pillar-block,
+html body .pillar-col.calli-mode .pillar-block.empty {
+  aspect-ratio: 1 / 1.08 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+html body .pillar-block .han,
+html body .pillar-block.empty .han {
+  font-family: var(--sk-serif) !important;
+  font-size: 78cqi !important;
+  font-weight: 900 !important;
+  text-shadow: 0 0 .5px currentColor, 0 2px 0 rgba(21, 18, 14, .06);
+}
+/* 오행은 글자색 + 아래 작은 물감 점 */
+html body .pillar-block[class*="el-"]::after {
+  content: "";
+  position: absolute;
+  right: 8%;
+  bottom: 8%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .9;
+}
+html body .pillar-block { position: relative; }
+html body .pillar-block.el-wood { color: var(--apple-wood-foreground); }
+html body .pillar-block.el-fire { color: var(--apple-fire-foreground); }
+html body .pillar-block.el-earth { color: var(--apple-earth-foreground); }
+html body .pillar-block.el-metal { color: var(--apple-metal-foreground); }
+html body .pillar-block.el-water { color: var(--apple-water-foreground); }
+/* 일간: 주홍 낙관 테두리 */
+html body .pillar-block.ilgan-block {
+  outline: 0 !important;
+  box-shadow: inset 0 0 0 2px var(--sk-seal), inset 0 0 0 5px var(--sk-card), inset 0 0 0 6px rgba(184, 50, 31, .5) !important;
+  border-radius: 2px !important;
+}
+html body .calli-kor { color: var(--sk-muted) !important; font-weight: 700; }
+html body .jijanggan, html body .jijanggan .jj { color: var(--sk-ink-2) !important; }
+html body .jj-primary { color: var(--sk-ink) !important; }
+html body .pillar-col .he-tag {
+  background: transparent !important;
+  color: var(--sk-seal) !important;
+  border: 1px solid rgba(184, 50, 31, .55) !important;
+  border-radius: 2px !important;
+}
+@media (min-width: 880px) {
+  html body .result-left .pillars-4 .pillar-title { font-size: 15px !important; }
+  html body .result-left .pillars-4 .pillar-sipsin-top,
+  html body .result-left .pillars-4 .pillar-sipsin-bot { font-size: 14px !important; }
+  html body .result-left .pillars-4 .calli-kor { font-size: 14px !important; }
+}
+
+/* 운 흐름 칸: 같은 먹 글씨, 지금 칸은 주홍 테 */
+html body .luck-block { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+html body .luck-block .han { font-family: var(--sk-serif) !important; font-weight: 900 !important; }
+html body .luck-item { border-radius: 3px !important; }
+html body .luck-item.current,
+html body .luck-item[aria-pressed="true"] {
+  background: rgba(184, 50, 31, .06) !important;
+  box-shadow: inset 0 0 0 1.5px var(--sk-seal) !important;
+  border-color: transparent !important;
+}
+html body .luck-title,
+html body .sub-luck-label,
+html body .result-right .luck-title { font-family: var(--sk-serif); color: var(--sk-ink) !important; letter-spacing: .16em; font-weight: 900 !important; }
+html body .luck-title::before,
+html body .sub-luck-label::before,
+html body .result-right .luck-title::before {
+  content: "" !important;
+  display: inline-block !important;
+  width: 9px; height: 9px;
+  margin: 0 8px 1px 0;
+  vertical-align: middle;
+  background: var(--sk-seal) !important;
+  border-radius: 1px;
+}
+html body .rel-chip { background: transparent !important; border: 1px solid var(--sk-hair-2) !important; color: var(--sk-ink-2) !important; }
+
+/* 1,000년 같은 기둥 */
+html body .cycle-kicker, html body .cycle-people-kicker { color: var(--sk-seal) !important; letter-spacing: .16em; }
+html body #samePillars60Title { font-family: var(--sk-serif) !important; color: var(--sk-ink) !important; letter-spacing: .12em; }
+
+/* 만세력·저장 */
+html body .cal-day.today,
+html body .cal-day.is-today { box-shadow: inset 0 0 0 2px var(--sk-seal) !important; }
+html body .today-chip { background: var(--sk-seal) !important; color: #fff6ee !important; }
+
+/* 아래 버튼 줄 */
+html body .bottom-bar {
+  background: rgba(242, 235, 221, .9) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--sk-hair-2) !important;
+  box-shadow: none !important;
+}
+html body .bottom-bar .bb { color: var(--sk-ink) !important; background: transparent !important; border: 1px solid var(--sk-hair-2) !important; }
+html body .bottom-bar .bb.primary { background: var(--sk-ink) !important; color: var(--sk-paper) !important; border-color: var(--sk-ink) !important; }
+
+html body .modal { background: var(--sk-card) !important; color: var(--sk-ink) !important; border: 1px solid var(--sk-hair-2) !important; }
+
+::selection { background: rgba(184, 50, 31, .25); color: var(--sk-ink); }
+
+/* ---------- 움직임: 먹이 번지듯 ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes sk-ink-in {
+    0% { opacity: 0; filter: blur(10px); transform: scale(1.12); }
+    60% { opacity: 1; filter: blur(1.5px); }
+    100% { opacity: 1; filter: blur(0); transform: scale(1); }
+  }
+  @keyframes sk-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes sk-seal-stamp {
+    0% { opacity: 0; transform: scale(1.6) rotate(-14deg); }
+    70% { opacity: 1; transform: scale(.94) rotate(-4deg); }
+    100% { opacity: 1; transform: scale(1) rotate(-5deg); }
+  }
+  html body .pillars-4 .pillar-block .han { animation: sk-ink-in .9s cubic-bezier(.2, .7, .2, 1) both; }
+  html body .pillars-4 .pillar-col:nth-child(1) .stem-block .han { animation-delay: .42s; }
+  html body .pillars-4 .pillar-col:nth-child(1) .branch-block .han { animation-delay: .54s; }
+  html body .pillars-4 .pillar-col:nth-child(2) .stem-block .han { animation-delay: .28s; }
+  html body .pillars-4 .pillar-col:nth-child(2) .branch-block .han { animation-delay: .40s; }
+  html body .pillars-4 .pillar-col:nth-child(3) .stem-block .han { animation-delay: .14s; }
+  html body .pillars-4 .pillar-col:nth-child(3) .branch-block .han { animation-delay: .26s; }
+  html body .pillars-4 .pillar-col:nth-child(4) .stem-block .han { animation-delay: 0s; }
+  html body .pillars-4 .pillar-col:nth-child(4) .branch-block .han { animation-delay: .12s; }
+  html body .view.active > .input-head .view-kicker { animation: sk-ink-in 1.1s cubic-bezier(.2, .7, .2, 1) both !important; }
+  html body .view.active > .input-head::after { animation: sk-seal-stamp .5s .7s cubic-bezier(.3, .8, .3, 1.2) both !important; }
+  html body #view-input.view.active > .input-card,
+  html body #view-input.view.active > .time-prefs,
+  html body #view-input.view.active > .primary-btn,
+  html body #view-input.view.active > .input-lookups { animation: sk-rise .6s cubic-bezier(.2, .7, .2, 1) both !important; }
+  html body #view-input.view.active > .time-prefs { animation-delay: .06s !important; }
+  html body #view-input.view.active > .primary-btn { animation-delay: .12s !important; }
+  html body #view-input.view.active > .input-lookups { animation-delay: .18s !important; }
+  html body #daeunScroll .luck-item, html body #seunScroll .luck-item { animation: sk-rise .5s ease both; }
+}
+@media (min-width: 880px) and (prefers-reduced-motion: no-preference) {
+  html body .view.active > .input-head::after { animation-name: sk-seal-stamp-d !important; }
+  @keyframes sk-seal-stamp-d {
+    0% { opacity: 0; transform: translateX(-50%) scale(1.6) rotate(-14deg); }
+    70% { opacity: 1; transform: translateX(-50%) scale(.94) rotate(-4deg); }
+    100% { opacity: 1; transform: translateX(-50%) scale(1) rotate(-5deg); }
+  }
+}
