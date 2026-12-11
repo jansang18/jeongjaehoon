@@ -3470,7 +3470,7 @@ body.dark .segmented button.active {
 .time-pref-row small { display: block; color: var(--apple-secondary); font-size: 12.5px; margin-top: 2px; }
 .time-pref-jasi { flex-direction: column; align-items: stretch; }
 .time-pref-jasi .segmented { min-height: 44px !important; }
-.birth-notes { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; }
+.birth-notes { display: flex; flex-wrap: wrap; justify-content: center; text-align: center; gap: 4px 10px; margin-top: 8px; }
 .birth-note { font-size: 12.5px; color: var(--apple-secondary); line-height: 1.45; }
 .birth-note.jeolgi-note.is-close { color: var(--jj-red, var(--apple-accent)); font-weight: 600; }
 .cal-term small { color: var(--apple-tertiary); font-size: .85em; }

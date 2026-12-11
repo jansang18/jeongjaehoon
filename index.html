@@ -13155,7 +13155,7 @@ function renderBirthTimeNotes(s) {
     const toPrev = s.jd - near.prev.jd;
     const toNext = near.next.jd - s.jd;
     const close = Math.min(toPrev, toNext) < 3;
-    parts.push(`<span class="birth-note jeolgi-note${close ? ' is-close' : ''}">${JEOLGI_NAMES[near.prev.index]} ${jeolgiClockText(near.prev.jd)} 지나 ${formatSpan(toPrev)} · ${JEOLGI_NAMES[near.next.index]}까지 ${formatSpan(toNext)}</span>`);
+    parts.push(`<span class="birth-note jeolgi-note${close ? ' is-close' : ''}">${JEOLGI_NAMES[near.prev.index]}(${jeolgiClockText(near.prev.jd)}) 뒤 ${formatSpan(toPrev)} · ${JEOLGI_NAMES[near.next.index]}까지 ${formatSpan(toNext)}</span>`);
   }
   return parts.length ? `<div class="birth-notes">${parts.join('')}</div>` : '';
 }
