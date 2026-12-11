@@ -358,8 +358,19 @@ html[data-skin="glass"] body #view-input .input-head h2 {
   html[data-skin="glass"] body .tab { padding-inline: 24px !important; flex: 0 0 auto !important; }
 }
 
+/* 탭: 보이는 탭 수만큼만 칸을 만든다 (빈 다섯째 칸 없애기) */
+html[data-skin="glass"] body .app > .tabs {
+  grid-template-columns: none !important;
+  grid-auto-flow: column !important;
+  grid-auto-columns: minmax(0, 1fr) !important;
+}
+@media (min-width: 880px) {
+  html[data-skin="glass"] body .app > .tabs { grid-auto-columns: auto !important; }
+}
+
 /* 입력 판 안쪽 여백과 이름표 */
-html[data-skin="glass"] body .input-card { padding: 20px 20px 18px !important; }
+html[data-skin="glass"] body #view-input .input-card { padding: 18px 18px 16px !important; }
+@media (min-width: 560px) { html[data-skin="glass"] body #view-input .input-card { padding: 22px 22px 20px !important; } }
 html[data-skin="glass"] body #view-input .field-label { font-size: 13px !important; font-weight: 700 !important; margin-bottom: 6px; }
 html[data-skin="glass"] body #view-input .input::placeholder { color: rgba(60, 60, 100, .5); }
 
