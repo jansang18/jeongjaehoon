@@ -487,6 +487,26 @@ html[data-skin="glass"] body .modal button.primary {
 html[data-skin="glass"] body .modal .pt-pair,
 html[data-skin="glass"] body .modal [class*="similar-item"],
 html[data-skin="glass"] body .modal [class*="sim-card"] { border-radius: 18px !important; }
+/* 비교 창: 일치 기둥은 남색 유리, 닫기는 조용한 버튼 */
+html[data-skin="glass"] body .similar-card .sc-pillars span {
+  border-radius: 10px !important;
+  border: 1px solid var(--gl-edge) !important;
+  background: rgba(255, 255, 255, .55) !important;
+  color: var(--gl-ink) !important;
+}
+html[data-skin="glass"] body .similar-card .sc-pillars span.m {
+  border-color: rgba(79, 70, 229, .35) !important;
+  background: rgba(79, 70, 229, .10) !important;
+  color: var(--gl-accent) !important;
+}
+html[data-skin="glass"] body .similar-card .sc-score.high { color: var(--gl-accent) !important; }
+html[data-skin="glass"] body .modal button.primary#similarClose,
+html[data-skin="glass"] body .modal #similarClose {
+  background: rgba(255, 255, 255, .6) !important;
+  border: 1px solid var(--gl-edge) !important;
+  color: var(--gl-ink) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 6px 16px -10px rgba(38, 30, 110, .35) !important;
+}
 } /* @media screen */
 
 /* ---------- 겉모습 바꾸기 버튼 (두 겉모습 공통): 한지 | 유리 두 칸 ---------- */
