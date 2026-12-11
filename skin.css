@@ -178,13 +178,11 @@ html body #view-input .input-head::after {
     margin-top: 10px !important;
   }
   html body #view-input .input-head::after {
-    position: absolute;
-    left: 50%;
-    bottom: 24px;
+    align-self: flex-end;
+    margin: 0 0 8px;
     width: 54px;
     height: 54px;
     font-size: 17px;
-    transform: translateX(-50%) rotate(-5deg);
   }
 }
 
@@ -452,12 +450,4 @@ html body .modal { background: var(--sk-card) !important; color: var(--sk-ink) !
   html body #view-input.view.active > .primary-btn { animation-delay: .12s !important; }
   html body #view-input.view.active > .input-lookups { animation-delay: .18s !important; }
   html body #daeunScroll .luck-item, html body #seunScroll .luck-item { animation: sk-rise .5s ease both; }
-}
-@media (min-width: 880px) and (prefers-reduced-motion: no-preference) {
-  html body .view.active > .input-head::after { animation-name: sk-seal-stamp-d !important; }
-  @keyframes sk-seal-stamp-d {
-    0% { opacity: 0; transform: translateX(-50%) scale(1.6) rotate(-14deg); }
-    70% { opacity: 1; transform: translateX(-50%) scale(.94) rotate(-4deg); }
-    100% { opacity: 1; transform: translateX(-50%) scale(1) rotate(-5deg); }
-  }
 }
