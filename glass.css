@@ -592,6 +592,13 @@ html[data-skin="glass"] body .modal { border-radius: 20px !important; }
 html[data-skin="glass"] body .icon-btn,
 html[data-skin="glass"] body .skin-toggle { background: rgba(255, 255, 255, .75) !important; border: 1px solid rgba(0, 0, 0, .06) !important; box-shadow: 0 1px 2px rgba(0, 0, 0, .05) !important; }
 html[data-skin="glass"] body .modal-bg { background: rgba(0, 0, 0, .18) !important; }
+
+/* 맥 마감 2: 아래 막대, 버튼 모양, 간격 */
+html[data-skin="glass"] body .bottom-bar { background: rgba(250, 250, 252, .82) !important; border-top: 1px solid rgba(0, 0, 0, .06) !important; box-shadow: none !important; }
+html[data-skin="glass"] body .bottom-bar .bb { border-radius: 12px !important; background: rgba(118, 118, 128, .1) !important; border: 0 !important; box-shadow: none !important; color: var(--gl-ink) !important; }
+html[data-skin="glass"] body #view-input .time-prefs { margin-top: 12px !important; }
+html[data-skin="glass"] body .skin-toggle { border-radius: 10px !important; padding: 2px !important; background: rgba(118, 118, 128, .12) !important; border: 0 !important; box-shadow: none !important; }
+html[data-skin="glass"] .skin-toggle .skin-opt { border-radius: 8px !important; }
 } /* @media screen */
 
 /* ---------- 겉모습 바꾸기 버튼 (두 겉모습 공통): 한지 | 유리 두 칸 ---------- */
