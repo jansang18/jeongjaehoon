@@ -34,13 +34,13 @@ html body .pt-open:hover, html body .pt-add-item:hover, html body .pt-group-chip
 
 /* 나란히 보기 */
 html body #similarModal .modal:has(.pt-multi) { width: min(940px, calc(100vw - 32px)) !important; max-width: none; }
+html body .pt-multi { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 10px; margin: 10px 0 8px; }
+html body .pt-multi[data-count="2"] { --n: 2; }
+html body .pt-multi[data-count="3"] { --n: 3; }
 @media (max-width: 640px) {
   html body .pt-multi[data-count="3"] { --n: 1; }
   html body .pt-multi[data-count="3"] .pt-cell { max-width: 60px; }
 }
-html body .pt-multi { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 10px; margin: 10px 0 8px; }
-html body .pt-multi[data-count="2"] { --n: 2; }
-html body .pt-multi[data-count="3"] { --n: 3; }
 html body .pt-chart { margin: 0; padding: 10px 8px 8px; border: 1px solid var(--sk-hair-2); border-radius: 12px; background: var(--sk-card); min-width: 0; }
 html body .pt-chart figcaption { position: relative; display: grid; gap: 2px; text-align: center; margin-bottom: 8px; padding: 0 30px; }
 html body .pt-chart figcaption b { font-family: var(--sk-serif); font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
