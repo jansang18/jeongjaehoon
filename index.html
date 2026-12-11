@@ -1689,7 +1689,7 @@
   <link rel="stylesheet" href="building-lookup.css?v=20261027-design10">
   <link rel="stylesheet" href="skin.css?v=20261212-hanji">
   <link rel="stylesheet" href="pro-tools.css?v=20261212-pro">
-  <link rel="stylesheet" href="glass.css?v=20261212-glass">
+  <link rel="stylesheet" href="glass.css?v=20261212-glass2">
   <script src="presentation.js?v=20261106-label"></script>
 </head>
 <body>
@@ -1699,9 +1699,8 @@
   <header class="top-bar">
     <h1 class="title"><span class="brand-main">殘像</span> <span class="title-sub">정재훈역학원</span><span class="brand-seal" aria-hidden="true">易</span></h1>
     <div style="display:flex; gap:6px; align-items:center;">
-      <button type="button" class="skin-toggle" id="skinToggle" aria-pressed="false" aria-label="화면 느낌 바꾸기: 지금 한지">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8 9.5c1.5-2 4-2.6 6-1.8"/></svg>
-        <span class="skin-toggle-label">유리</span>
+      <button type="button" class="skin-toggle" id="skinToggle" aria-pressed="false" aria-label="유리 화면으로 바꾸기 (지금 한지 화면)">
+        <span class="skin-opt" data-opt="hanji" aria-hidden="true">한지</span><span class="skin-opt" data-opt="glass" aria-hidden="true">유리</span>
       </button>
       <button type="button" class="icon-btn" id="aboutBtn" aria-label="앱 정보">
         <svg viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
@@ -14890,9 +14889,7 @@ function applySkin(skin) {
   const btn = document.getElementById('skinToggle');
   if (btn) {
     btn.setAttribute('aria-pressed', glass ? 'true' : 'false');
-    btn.setAttribute('aria-label', glass ? '화면 느낌 바꾸기: 지금 유리' : '화면 느낌 바꾸기: 지금 한지');
-    const label = btn.querySelector('.skin-toggle-label');
-    if (label) label.textContent = glass ? '한지' : '유리';
+    btn.setAttribute('aria-label', glass ? '한지 화면으로 바꾸기 (지금 유리 화면)' : '유리 화면으로 바꾸기 (지금 한지 화면)');
   }
   document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
     meta.removeAttribute('media');

@@ -316,22 +316,99 @@ html[data-skin="glass"] body .pt-group-chip.on { background: var(--gl-accent) !i
 ::selection { background: rgba(79, 70, 229, .22); }
 html[data-skin="glass"] ::selection { background: rgba(79, 70, 229, .22); color: var(--gl-ink); }
 
+
+/* ---------- 2차 다듬기: 점수 깎인 곳 ---------- */
+/* 붓글씨 얼룩과 도장은 한지 쪽 장식이라 유리에서는 뺀다 */
+html[data-skin="glass"] body::after { display: none !important; }
+html[data-skin="glass"] body #view-input .input-head::after { content: none !important; display: none !important; }
+html[data-skin="glass"] body .view.active > .input-head .view-kicker { animation: gl-rise .6s cubic-bezier(.2, .7, .2, 1) both !important; }
+@keyframes gl-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* 입력 화면: 세로 큰 제목 대신 위쪽 가운데 짧은 제목 한 줄 */
+html[data-skin="glass"] body #view-input .input-head {
+  display: grid !important; justify-items: center; gap: 4px;
+  padding: 10px 0 14px !important; margin: 0 !important;
+  border: 0 !important; min-height: 0 !important;
+}
+html[data-skin="glass"] body #view-input .input-head .view-kicker {
+  writing-mode: horizontal-tb !important;
+  font-size: 12px !important; font-weight: 800 !important;
+  letter-spacing: .32em !important; text-indent: .32em; line-height: 1.4;
+  color: var(--gl-accent) !important;
+}
+html[data-skin="glass"] body #view-input .input-head h2 {
+  writing-mode: horizontal-tb !important;
+  font-size: clamp(28px, 7vw, 36px) !important; font-weight: 800 !important;
+  letter-spacing: -.03em !important; text-indent: 0; margin: 0 !important;
+  color: var(--gl-ink) !important;
+}
+@media (min-width: 880px) {
+  html[data-skin="glass"] body #view-input:not([hidden]) {
+    display: block !important;
+    max-width: 680px; margin-inline: auto;
+    padding-top: 18px !important;
+  }
+  html[data-skin="glass"] body #view-input:not([hidden]) > .input-head {
+    display: grid !important; flex-direction: initial;
+    min-height: 0; padding: 6px 0 18px !important;
+    border-right: 0 !important;
+  }
+  html[data-skin="glass"] body .app > .tabs,
+  html[data-skin="glass"] body .app > nav.tabs { width: fit-content !important; }
+  html[data-skin="glass"] body .tab { padding-inline: 24px !important; flex: 0 0 auto !important; }
+}
+
+/* 입력 판 안쪽 여백과 이름표 */
+html[data-skin="glass"] body .input-card { padding: 20px 20px 18px !important; }
+html[data-skin="glass"] body #view-input .field-label { font-size: 13px !important; font-weight: 700 !important; margin-bottom: 6px; }
+html[data-skin="glass"] body #view-input .input::placeholder { color: rgba(60, 60, 100, .5); }
+
+/* 큰 버튼 글자는 자간을 좁혀 한 단어로 읽히게 */
+html[data-skin="glass"] body .primary-btn { letter-spacing: .02em !important; text-indent: 0 !important; font-weight: 800 !important; font-size: 18px !important; }
+
+/* 보조 찾기 세 개는 한 줄에 하나씩, 같은 폭 */
+html[data-skin="glass"] body .input-lookups { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; }
+html[data-skin="glass"] body .input-lookups > * { width: 100% !important; margin: 0 !important; grid-column: auto !important; }
+
+/* 전문가 도구 제목은 유리 쪽 글꼴로 (간지 글자는 그대로) */
+html[data-skin="glass"] body .pt-geok-title,
+html[data-skin="glass"] body .pt-geok-body h4,
+html[data-skin="glass"] body .pt-pair h4,
+html[data-skin="glass"] body .pt-chart figcaption b,
+html[data-skin="glass"] body .pt-count b,
+html[data-skin="glass"] body .pt-hit-date b,
+html[data-skin="glass"] body .ps-toolbar b { font-family: var(--gl-sans) !important; letter-spacing: -.01em !important; font-weight: 800; }
 } /* @media screen */
 
-/* ---------- 겉모습 바꾸기 버튼 (두 겉모습 공통) ---------- */
+/* ---------- 겉모습 바꾸기 버튼 (두 겉모습 공통): 한지 | 유리 두 칸 ---------- */
 .skin-toggle {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-width: 44px; min-height: 44px; padding: 0 12px;
+  display: inline-flex; align-items: center; gap: 2px;
+  min-height: 44px; padding: 4px;
   border: 1px solid var(--sk-hair-2, rgba(21, 18, 14, .28));
   border-radius: 999px;
   background: transparent;
-  color: var(--sk-ink, #15120e);
-  font: inherit; font-size: 13px; font-weight: 700;
+  color: var(--sk-muted, #6b6257);
+  font: inherit; font-size: 13px; font-weight: 700; line-height: 1;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.skin-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.skin-toggle .skin-opt {
+  display: grid; place-items: center;
+  min-width: 40px; height: 34px; padding: 0 10px;
+  border-radius: 999px;
+  transition: background .25s ease, color .25s ease, box-shadow .25s ease;
+}
+html:not([data-skin="glass"]) .skin-toggle .skin-opt[data-opt="hanji"] {
+  background: var(--sk-ink, #15120e); color: var(--sk-paper, #f2ebdd);
+}
+html[data-skin="glass"] .skin-toggle .skin-opt[data-opt="glass"] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .98), rgba(255, 255, 255, .74));
+  color: var(--gl-ink, #13132a);
+  box-shadow: 0 1px 0 #fff inset, 0 4px 12px -6px rgba(38, 30, 110, .5);
+}
 .skin-toggle:focus-visible { outline: 2px solid var(--sk-seal, #b8321f); outline-offset: 2px; }
-@media (max-width: 420px) { .skin-toggle .skin-toggle-label { display: none; } }
+html[data-skin="glass"] .skin-toggle:focus-visible { outline-color: var(--gl-accent, #4f46e5); }
+@media (max-width: 360px) { .skin-toggle .skin-opt { min-width: 34px; padding: 0 7px; } }
 
 /* 흐림이 안 되는 브라우저에서는 조금 더 진한 유리 */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
