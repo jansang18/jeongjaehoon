@@ -33,6 +33,12 @@ html body .pt-open { border-color: var(--sk-seal); color: var(--sk-seal); font-w
 html body .pt-open:hover, html body .pt-add-item:hover, html body .pt-group-chip:hover { background: rgba(184, 50, 31, .06); }
 
 /* 나란히 보기 */
+html body #similarModal .modal:has(.pt-multi) { max-width: min(940px, 96vw); }
+html body #similarModal .similar-body:has(.pt-multi) { max-height: 70vh; }
+@media (max-width: 640px) {
+  html body .pt-multi[data-count="3"] { --n: 1; }
+  html body .pt-multi[data-count="3"] .pt-cell { max-width: 60px; }
+}
 html body .pt-multi { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 10px; margin: 10px 0 8px; }
 html body .pt-multi[data-count="2"] { --n: 2; }
 html body .pt-multi[data-count="3"] { --n: 3; }
@@ -43,6 +49,7 @@ html body .pt-chart figcaption small { font-size: 11px; color: var(--sk-muted); 
 html body .pt-remove { position: absolute; right: -4px; top: -6px; min-height: 36px; min-width: 36px; padding: 0; font-size: 13px; }
 html body .pt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 html body .pt-col { display: grid; justify-items: center; gap: 3px; min-width: 0; }
+html body .pt-multi .pt-cell + .pt-cell { margin-top: 8px; }
 html body .pt-col-label { font-size: 11px; color: var(--sk-muted); letter-spacing: .1em; }
 html body .pt-col small { font-size: 10.5px; color: var(--sk-ink-2); white-space: nowrap; min-height: 14px; }
 html body .pt-cell {
@@ -56,11 +63,11 @@ html body .pt-cell.el-earth { color: var(--apple-earth-foreground); background: 
 html body .pt-cell.el-metal { color: var(--apple-metal-foreground); background: var(--apple-metal-surface); }
 html body .pt-cell.el-water { color: var(--apple-water-foreground); background: var(--apple-water-surface); }
 html body .pt-unknown { color: var(--sk-muted); }
-html body .pt-marks { position: absolute; right: -5px; top: -7px; display: flex; gap: 1px; }
+html body .pt-marks { position: absolute; left: 50%; top: calc(100% - 7px); transform: translateX(-50%); display: flex; gap: 1px; pointer-events: none; }
 html body .pt-marks i, html body .pt-legend i, html body .pt-rel {
   font-style: normal; font-family: inherit;
 }
-html body .pt-marks i { display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; font-size: 9px; font-weight: 700; color: #fffaf2; }
+html body .pt-marks i { display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; font-size: 9px; font-weight: 700; line-height: 1; color: #fffaf2; box-shadow: 0 0 0 1.5px var(--sk-card, #fbf7ef); }
 html body .k-hap { --k: #24603f; }
 html body .k-chung { --k: #b02e1c; }
 html body .k-hyeong { --k: #a56a12; }

@@ -222,6 +222,9 @@
   }
 
   const GEOK_NAME = ['건록격','양인격','식신격','상관격','편재격','정재격','편관격','정관격','편인격','정인격'];
+  // 천간·오행 한자의 독음 받침에 맞춰 조사를 고른다 (예: 甲이, 戊가, 木이, 火가).
+  const NO_BATCHIM = new Set(['戊', '己', '癸', '火', '土', '水']);
+  const josa = (han, withB, without) => han + (NO_BATCHIM.has(han) ? without : withB);
   /** 월령 지장간 가운데 천간에 드러난(투출) 것을 먼저 잡는다. 정기 투출 > 다른 투출 > 정기. */
   function geokguk(E, s) {
     const mb = s.mBranch;
@@ -236,11 +239,11 @@
     }));
     const main = tuchul[0];
     let pick = null, reason = '';
-    if (main.at.length) { pick = main; reason = `월지 ${BRANCHES[mb]}의 정기 ${STEMS[main.stem]}이(가) ${main.at.join('·')}에 투출했습니다.`; }
+    if (main.at.length) { pick = main; reason = `월지 ${BRANCHES[mb]}의 정기 ${josa(STEMS[main.stem], '이', '가')} ${main.at.join('·')}에 투출했습니다.`; }
     else {
       const other = tuchul.slice(1).find(t => t.at.length);
-      if (other) { pick = other; reason = `정기 ${STEMS[main.stem]}은(는) 드러나지 않았고, ${STEMS[other.stem]}이(가) ${other.at.join('·')}에 투출했습니다.`; }
-      else { pick = main; reason = `천간에 투출한 지장간이 없어 월지 정기 ${STEMS[main.stem]}을(를) 그대로 씁니다.`; }
+      if (other) { pick = other; reason = `정기 ${josa(STEMS[main.stem], '은', '는')} 드러나지 않았고, ${josa(STEMS[other.stem], '이', '가')} ${other.at.join('·')}에 투출했습니다.`; }
+      else { pick = main; reason = `천간에 투출한 지장간이 없어 월지 정기 ${josa(STEMS[main.stem], '을', '를')} 그대로 씁니다.`; }
     }
     let name;
     if (pick.sipsin === 0) name = '건록격';
@@ -264,11 +267,11 @@
     if (st.verdict === '신강') {
       const list = [(ilEl + 1) % 5, (ilEl + 2) % 5, (ilEl + 3) % 5];
       const weakest = list.slice().sort((x, y) => count[x] - count[y])[0];
-      eokbu = { side: '빼 주는 쪽', els: list, text: `일간이 강한 편이라 ${list.map(named).join(' · ')} 쪽으로 힘을 빼 주는 기운을 봅니다. 원국에서는 ${EL_HAN[weakest]}이(가) 가장 적습니다.` };
+      eokbu = { side: '빼 주는 쪽', els: list, text: `일간이 강한 편이라 ${list.map(named).join(' · ')} 쪽으로 힘을 빼 주는 기운을 봅니다. 원국에서는 ${josa(EL_HAN[weakest], '이', '가')} 가장 적습니다.` };
     } else if (st.verdict === '신약') {
       const list = [(ilEl + 4) % 5, ilEl];
       const weakest = list.slice().sort((x, y) => count[x] - count[y])[0];
-      eokbu = { side: '도와주는 쪽', els: list, text: `일간이 약한 편이라 ${list.map(named).join(' · ')} 쪽 도움을 봅니다. 원국에서는 ${EL_HAN[weakest]}이(가) 더 적습니다.` };
+      eokbu = { side: '도와주는 쪽', els: list, text: `일간이 약한 편이라 ${list.map(named).join(' · ')} 쪽 도움을 봅니다. 원국에서는 ${josa(EL_HAN[weakest], '이', '가')} 더 적습니다.` };
     } else {
       eokbu = { side: '중화', els: [], text: '어느 한쪽으로 크게 기울지 않았습니다. 억부보다 격의 쓰임과 조후를 먼저 보는 편입니다.' };
     }
