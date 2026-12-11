@@ -389,6 +389,77 @@ html[data-skin="glass"] body .pt-chart figcaption b,
 html[data-skin="glass"] body .pt-count b,
 html[data-skin="glass"] body .pt-hit-date b,
 html[data-skin="glass"] body .ps-toolbar b { font-family: var(--gl-sans) !important; letter-spacing: -.01em !important; font-weight: 800; }
+
+/* 운 칸 안의 간지 네모도 둥글게, 일운 달력 칸도 유리 조각으로 */
+html[data-skin="glass"] body .luck-item .luck-block { border-radius: 10px !important; overflow: hidden; }
+html[data-skin="glass"] body .luck-item .luck-block + .luck-block { margin-top: 3px; }
+html[data-skin="glass"] body .day-item:not(.empty) {
+  background: rgba(255, 255, 255, .55) !important;
+  border: 1px solid rgba(255, 255, 255, .8) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 0 #fff inset, 0 4px 10px -8px rgba(38, 30, 110, .35) !important;
+}
+html[data-skin="glass"] body .day-item.today {
+  background: rgba(79, 70, 229, .08) !important;
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, .75) !important;
+}
+html[data-skin="glass"] body .day-item.today .d-num { color: var(--gl-accent) !important; }
+@media (hover: hover) {
+  html[data-skin="glass"] body .day-item:not(.empty):hover,
+  html[data-skin="glass"] body .luck-item:hover { background: rgba(255, 255, 255, .8) !important; }
+}
+
+/* 만세력 머리: 앞뒤 달 버튼과 연월 제목도 유리 알약으로 */
+html[data-skin="glass"] body .cal-head { border-bottom: 0 !important; box-shadow: none !important; align-items: center; }
+html[data-skin="glass"] body .cal-nav,
+html[data-skin="glass"] body .cal-title,
+html[data-skin="glass"] body .cal-jump-go,
+html[data-skin="glass"] body .cal-jump-today,
+html[data-skin="glass"] body .day-detail button {
+  background: var(--gl-sheen), var(--gl-fill) !important;
+  -webkit-backdrop-filter: var(--gl-blur);
+  backdrop-filter: var(--gl-blur);
+  border: 1px solid var(--gl-edge) !important;
+  border-radius: 999px !important;
+  box-shadow: var(--gl-shadow) !important;
+  color: var(--gl-ink) !important;
+}
+html[data-skin="glass"] body .cal-nav { width: 44px !important; height: 44px !important; min-width: 44px; padding: 0 !important; display: grid; place-items: center; font-size: 22px !important; color: var(--gl-accent) !important; }
+html[data-skin="glass"] body .cal-title { min-height: 44px; padding-inline: 18px !important; font-weight: 800 !important; font-family: var(--gl-sans) !important; letter-spacing: -.01em !important; }
+html[data-skin="glass"] body .cal-term { color: var(--gl-ink-2) !important; }
+html[data-skin="glass"] body .day-detail button { color: var(--gl-accent) !important; font-weight: 800; }
+
+/* 저장 화면: 내보내기·불러오기·검색창도 유리로 */
+html[data-skin="glass"] body .saved-toolbar .bb {
+  min-height: 46px;
+  background: var(--gl-sheen), var(--gl-fill) !important;
+  -webkit-backdrop-filter: var(--gl-blur);
+  backdrop-filter: var(--gl-blur);
+  border: 1px solid var(--gl-edge) !important;
+  border-radius: 999px !important;
+  box-shadow: var(--gl-shadow) !important;
+  color: var(--gl-ink) !important;
+  font-weight: 700 !important;
+}
+html[data-skin="glass"] body .saved-toolbar .bb svg { color: var(--gl-accent); }
+html[data-skin="glass"] body #savedSearch {
+  min-height: 48px;
+  background: rgba(255, 255, 255, .55) !important;
+  border: 1px solid var(--gl-edge) !important;
+  border-radius: 999px !important;
+  padding-inline: 18px !important;
+  box-shadow: 0 1px 2px rgba(38, 30, 110, .08) inset, var(--gl-shadow) !important;
+  font-family: var(--gl-sans);
+}
+html[data-skin="glass"] body #savedSearch:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(79, 70, 229, .16), var(--gl-shadow) !important; border-color: rgba(79, 70, 229, .5) !important; }
+html[data-skin="glass"] body .saved-card .sgroup-btn {
+  width: fit-content !important; justify-self: start; min-height: 34px;
+  padding: 0 14px !important; border-radius: 999px !important;
+  background: rgba(255, 255, 255, .6) !important; border: 1px solid var(--gl-edge) !important;
+  color: var(--gl-accent) !important; font-weight: 700;
+}
+html[data-skin="glass"] body .saved-card .sfav,
+html[data-skin="glass"] body .saved-card .sdel { border-radius: 999px !important; }
 } /* @media screen */
 
 /* ---------- 겉모습 바꾸기 버튼 (두 겉모습 공통): 한지 | 유리 두 칸 ---------- */
