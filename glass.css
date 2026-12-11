@@ -633,6 +633,10 @@ html[data-skin="glass"] body .pillar-col.calli-mode .pillar-block.empty {
 }
 html[data-skin="glass"] body .view.active > .input-head .view-kicker { animation-name: gl-rise !important; }
 @keyframes gl-han-in { from { opacity: 0; } to { opacity: 1; } }
+/* 박스 안 글자가 좌우 벽에 붙지 않게 안쪽 여백 */
+html[data-skin="glass"] body .pt-geok > summary { padding: 14px 18px !important; }
+html[data-skin="glass"] body .pt-geok-body { padding: 0 18px 14px !important; }
+
 } /* @media screen */
 
 /* ---------- 겉모습 바꾸기 버튼 (두 겉모습 공통): 한지 | 유리 두 칸 ---------- */
