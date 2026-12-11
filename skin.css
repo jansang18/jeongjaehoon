@@ -86,6 +86,8 @@ html body .view-kicker { color: var(--sk-sub) !important; }
 /* ---------- 첫 화면: 아주 큰 제목 + 다섯 색 띠 ---------- */
 html body #view-input .input-head {
   display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch !important;
   justify-items: start;
   text-align: left;
   padding: 26px 0 22px !important;
