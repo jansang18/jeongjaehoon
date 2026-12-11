@@ -1682,6 +1682,7 @@
   <link rel="stylesheet" href="reading.css?v=20261027-design10">
   <link rel="stylesheet" href="building-lookup.css?v=20261027-design10">
   <link rel="stylesheet" href="skin.css?v=20261212-hanji">
+  <link rel="stylesheet" href="pro-tools.css?v=20261212-pro">
   <script src="presentation.js?v=20261106-label"></script>
 </head>
 <body>
@@ -1877,6 +1878,11 @@
     <div class="field">
       <label class="field-label">메모 (선택)</label>
       <input class="input" id="saveMemo" placeholder="예: 본인, 가족, 친구" />
+    </div>
+    <div class="field">
+      <label class="field-label" for="saveGroup">그룹 (선택)</label>
+      <input class="input" id="saveGroup" list="savedGroupOptions" maxlength="20" placeholder="예: 가족, 단골, 2026 상담" />
+      <datalist id="savedGroupOptions"></datalist>
     </div>
     <div class="modal-actions">
       <button type="button" id="saveCancel">취소</button>
@@ -13972,6 +13978,7 @@ onTap($('#saveBtn'), () => {
   if (!currentSaju) return;
   $('#saveName').value = currentSaju.name !== '이름 없음' ? currentSaju.name : '';
   $('#saveMemo').value = currentSaju.memo || '';
+  if ($('#saveGroup')) $('#saveGroup').value = currentSaju.group || '';
   window.openAppModal($('#saveModal'));
 });
 onTap($('#saveCancel'), () => window.closeAppModal($('#saveModal')));
@@ -13979,8 +13986,9 @@ onTap($('#similarClose'), () => window.closeAppModal($('#similarModal')));
 onTap($('#saveConfirm'), async () => {
   const name = $('#saveName').value.trim() || '이름 없음';
   const memo = $('#saveMemo').value.trim();
+  const group = ($('#saveGroup')?.value || '').trim().slice(0, 20);
   const updating = Boolean(currentSaju.id);
-  const record = { ...currentSaju, name, memo, savedAt: currentSaju.savedAt || Date.now(), id: currentSaju.id || 'saju_' + Date.now() };
+  const record = { ...currentSaju, name, memo, group, savedAt: currentSaju.savedAt || Date.now(), id: currentSaju.id || 'saju_' + Date.now() };
   try {
     if (!updating && await SavedStore.count() >= SavedStore.MAX_RECORDS) { alert('명반은 10만 개까지 저장할 수 있습니다. 정리한 뒤 다시 저장해 주세요.'); return; }
     await SavedStore.put(record);
@@ -13989,7 +13997,8 @@ onTap($('#saveConfirm'), async () => {
     alert('저장하지 못했습니다. 기기 저장 공간을 확인해 주세요.');
     return;
   }
-  Object.assign(currentSaju, { name, memo, savedAt: record.savedAt, id: record.id });
+  Object.assign(currentSaju, { name, memo, group, savedAt: record.savedAt, id: record.id });
+  window.ProToolsUI?.rememberGroup(group);
   const heading = document.querySelector('.oguk-card .result-head .name');
   if (heading?.firstChild) heading.firstChild.textContent = MansePresentation.chartLabel(currentSaju, 'natal') + ' ';
   window.closeAppModal($('#saveModal'));
@@ -14038,7 +14047,13 @@ function makeSavedCard(record) {
   const row = makeSavedElement('div', 'row1');
   const name = makeSavedElement('div', 'sname', MansePresentation.chartLabel(record, 'saved'));
   name.append(' ', makeSavedElement('span', 'sgender', record.gender === 'M' ? '남' : '여'));
+  if (record.group) name.append(' ', makeSavedElement('span', 'sgroup', record.group));
   const actions = makeSavedElement('div', 'scard-actions');
+  const groupButton = makeSavedElement('button', 'sgroup-btn', '그룹');
+  groupButton.type = 'button';
+  groupButton.dataset.group = String(record.id || '');
+  groupButton.setAttribute('aria-label', record.group ? `그룹 바꾸기 (지금 ${record.group})` : '그룹에 넣기');
+  actions.append(groupButton);
   const favourite = makeSavedElement('button', `sfav${record.fav ? ' on' : ''}`, record.fav ? '★' : '☆');
   favourite.type = 'button';
   favourite.dataset.fav = String(record.id || '');
@@ -14079,12 +14094,12 @@ function makeSavedCard(record) {
 function hydrateSaved(rec) {
   try {
     const full = calcSaju({ year: rec.year, month: rec.month, day: rec.day, hour: rec.hour || 0, minute: rec.minute || 0, calendar: 'solar', gender: rec.gender, unknown: Boolean(rec.unknown) });
-    for (const key of ['id', 'name', 'memo', 'fav', 'savedAt', 'entered', 'buildingRegistry', 'death']) if (rec[key] !== undefined) full[key] = rec[key];
+    for (const key of ['id', 'name', 'memo', 'group', 'fav', 'savedAt', 'entered', 'buildingRegistry', 'death']) if (rec[key] !== undefined) full[key] = rec[key];
     return full;
   } catch (e) { return rec; }
 }
 
-let savedView = { token: 0, query: '', after: null, loading: false, finished: false, observer: null, total: -1 };
+let savedView = { token: 0, query: '', group: null, after: null, loading: false, finished: false, observer: null, total: -1 };
 const SAVED_PAGE = 50;
 
 async function loadSavedPage() {
@@ -14095,9 +14110,9 @@ async function loadSavedPage() {
   if (!list) { view.loading = false; return; }
   try {
     let items;
-    if (view.query) {
+    if (view.query || view.group != null) {
       const found = await SavedStore.search(view.query, {
-        after: view.after, limit: SAVED_PAGE, isStale: () => token !== savedView.token,
+        after: view.after, limit: SAVED_PAGE, isStale: () => token !== savedView.token, group: view.group ?? null,
         onProgress: scanned => { if (token === savedView.token && status) status.textContent = `${scanned.toLocaleString()}개 확인하며 찾는 중…`; }
       });
       if (token !== savedView.token) return;
@@ -14207,10 +14222,21 @@ async function renderSaved() {
   const sentinel = makeSavedElement('div', 'saved-sentinel');
   sentinel.id = 'savedSentinel';
   sentinel.setAttribute('aria-hidden', 'true');
-  content.append(search, cards, status, sentinel);
+  const groups = makeSavedElement('div', 'saved-groups');
+  groups.id = 'savedGroups';
+  groups.setAttribute('role', 'group');
+  groups.setAttribute('aria-label', '그룹으로 보기');
+  content.append(search, groups, cards, status, sentinel);
+  window.ProToolsUI?.renderGroupChips(groups, total);
 
   cards.addEventListener('click', async e => {
     const del = e.target.closest('.sdelete'), fav = e.target.closest('.sfav'), card = e.target.closest('.saved-card');
+    const groupBtn = e.target.closest('.sgroup-btn');
+    if (groupBtn) {
+      e.stopPropagation();
+      window.ProToolsUI?.editGroup(groupBtn.dataset.group, card);
+      return;
+    }
     if (del) {
       e.stopPropagation();
       if (!confirm('삭제하시겠습니까?')) return;
@@ -14440,6 +14466,7 @@ function normalizeImportedRecord(input) {
   ) return null;
   if (input.name !== undefined && typeof input.name !== 'string') return null;
   if (input.memo !== undefined && typeof input.memo !== 'string') return null;
+  if (input.group !== undefined && typeof input.group !== 'string') return null;
   if (input.fav !== undefined && typeof input.fav !== 'boolean') return null;
   if (input.savedAt !== undefined && (!Number.isFinite(input.savedAt) || input.savedAt < 0)) return null;
 
@@ -14461,6 +14488,7 @@ function normalizeImportedRecord(input) {
     id: typeof input.id === 'string' && /^[\w-]{1,64}$/.test(input.id) ? input.id : 'r_' + SavedStore.hash([input.name, year, month, day, hour, minute, unknown, gender].join('|')),
     name: (input.name || '이름 없음').trim().slice(0, 40) || '이름 없음',
     memo: (input.memo || '').trim().slice(0, 240),
+    ...(input.group && input.group.trim() ? { group: input.group.trim().slice(0, 20) } : {}),
     fav: input.fav === true,
     savedAt: Number.isFinite(input.savedAt) ? Math.min(input.savedAt, Date.now()) : Date.now()
   };
@@ -14535,12 +14563,16 @@ function bindSavedToolbar(total) {
     if (!total) { alert('내보낼 명반이 없습니다.'); return; }
     expBtn.disabled = true;
     try {
-      const { blob } = await SavedStore.exportBlob((done, all) => showProgress(`내보내는 중 ${done.toLocaleString()} / ${all.toLocaleString()}`));
+      const group = savedView.group;
+      const filter = group != null ? item => String(item.group || '') === group : null;
+      const { blob, count: written } = await SavedStore.exportBlob((done, all) => showProgress(`내보내는 중 ${done.toLocaleString()} / ${all.toLocaleString()}`), filter);
+      if (filter && !written) { showProgress(''); alert('이 그룹에 내보낼 명반이 없습니다.'); return; }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       const ts = new Date().toISOString().slice(0,10).replace(/-/g,'');
       a.href = url;
-      a.download = `殘像정재훈역학원_백업_${ts}.json`;
+      const groupPart = group ? `_${group.replace(/[\\/:*?"<>|\s]+/g, '_')}` : group === '' ? '_그룹없음' : '';
+      a.download = `殘像정재훈역학원_백업${groupPart}_${ts}.json`;
       document.body.appendChild(a);
       a.click();
       // 큰 파일은 저장 창이 읽는 동안 주소가 살아 있어야 한다.
@@ -16600,13 +16632,15 @@ clearLegacyAppCaching().catch((error) => {
    홈화면 추가 안내 — 제거됨
    ============================================ */
 </script>
-<script src="saved-store.js?v=20261205-death"></script>
+<script src="saved-store.js?v=20261212-group"></script>
 <script src="chart-insight.js?v=20261105-tools"></script>
 <script src="share.js?v=20261128-mukbam"></script>
 <script src="nav.js?v=20261106-savedback"></script>
 <script src="hanja-alignment.js?v=20261105-tools" defer></script>
 <script src="building-lookup.js?v=20261205-retry"></script>
 <script src="reading-navigation.js?v=20261027-design10"></script>
+<script src="pro-tools.js?v=20261212-pro"></script>
+<script src="pro-tools-ui.js?v=20261212-pro"></script>
 <script>
 // A scrollable narrow calendar needs a keyboard stop; a fitting grid should
 // continue directly from month controls to the date buttons, without a dead stop.

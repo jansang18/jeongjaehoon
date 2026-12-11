@@ -31,3 +31,23 @@ test('화면에 필요 없는 큰 계산값은 저장하지 않는다', () => {
   assert.equal(Object.hasOwn(small, 'huge'), false);
   assert.equal(small.dStem, 0);
 });
+
+test('고객 그룹: 그룹으로 찾고, 그룹만 내보낸다', async () => {
+  await SavedStore.putMany([
+    { id: 'g1', name: '가', group: '가족', savedAt: 3, year: 1980, month: 1, day: 1 },
+    { id: 'g2', name: '나', group: '단골', savedAt: 2, year: 1981, month: 1, day: 1 },
+    { id: 'g3', name: '다', savedAt: 1, year: 1982, month: 1, day: 1 }
+  ]);
+  assert.equal(SavedStore.compact({ id: 'x', group: '가족' }).group, '가족');
+  const family = await SavedStore.search('', { group: '가족' });
+  assert.deepEqual(family.items.map(r => r.id), ['g1']);
+  const none = await SavedStore.search('', { group: '' });
+  assert.ok(none.items.some(r => r.id === 'g3') && !none.items.some(r => r.group));
+  const byText = await SavedStore.search('단골');
+  assert.ok(byText.items.some(r => r.id === 'g2'));
+  const { blob, count } = await SavedStore.exportBlob(null, r => r.group === '가족');
+  assert.equal(count, 1);
+  const data = JSON.parse(await blob.text());
+  assert.equal(data.count, 1);
+  assert.deepEqual(data.records.map(r => [r.name, r.group]), [['가', '가족']]);
+});

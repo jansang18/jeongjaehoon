@@ -8,7 +8,7 @@
   const MAX_RECORDS = 100000;
   const DB_NAME = 'jansang-saved', STORE = 'charts', ORDER = 'order';
   const MIGRATED = 'saved_store_migrated_v1';
-  const FIELDS = ['id','name','memo','fav','savedAt','year','month','day','hour','minute','unknown','gender','entered','buildingRegistry','death',
+  const FIELDS = ['id','name','memo','group','fav','savedAt','year','month','day','hour','minute','unknown','gender','entered','buildingRegistry','death',
     'yStem','yBranch','mStem','mBranch','dStem','dBranch','hStem','hBranch'];
   const EXPORT_SKIP = new Set(['yStem','yBranch','mStem','mBranch','dStem','dBranch','hStem','hBranch','entered']);
   let dbPromise = null, fallback = null;
@@ -142,15 +142,17 @@
       await yieldToUi();
     }
   }
-  const matcher = text => {
+  const matcher = (text, group) => {
     const q = String(text || '').trim().toLowerCase();
     const digits = q.replace(/[^0-9]/g, '');
-    return item => String(item.name || '').toLowerCase().includes(q) || String(item.memo || '').toLowerCase().includes(q) ||
-      (digits.length >= 4 && (String(item.year) + String(item.month).padStart(2, '0') + String(item.day).padStart(2, '0')).includes(digits));
+    const inGroup = group == null ? () => true : item => String(item.group || '') === group;
+    return item => inGroup(item) && (!q || String(item.name || '').toLowerCase().includes(q) || String(item.memo || '').toLowerCase().includes(q) ||
+      String(item.group || '').toLowerCase().includes(q) ||
+      (digits.length >= 4 && (String(item.year) + String(item.month).padStart(2, '0') + String(item.day).padStart(2, '0')).includes(digits)));
   };
-  /** 검색. limit개를 찾으면 멈추고 next로 이어 간다. */
-  async function search(text, { after = null, limit = 50, isStale = () => false, onProgress } = {}) {
-    const test = matcher(text), items = [];
+  /** 검색. limit개를 찾으면 멈추고 next로 이어 간다. group을 주면 그 그룹 안에서만 찾는다. */
+  async function search(text, { after = null, limit = 50, isStale = () => false, onProgress, group = null } = {}) {
+    const test = matcher(text, group), items = [];
     let scanned = 0, next = null, finished = true;
     await scan((batch, last) => {
       if (isStale()) { finished = false; return false; }
@@ -167,21 +169,26 @@
     return { items, next, finished };
   }
   /** 내보내기: 묶음마다 조각을 만들어 메모리를 아낀다. */
-  async function exportBlob(onProgress) {
+  async function exportBlob(onProgress, filter = null) {
     const total = await count();
     const head = { app: '잔상 만세력', version: 1, exportedAt: new Date().toISOString(), count: total };
     const parts = [JSON.stringify(head).slice(0, -1) + ',"records":['];
-    let written = 0;
+    let written = 0, seen = 0;
     await scan(batch => {
-      const lines = batch.map(item => {
+      seen += batch.length;
+      const picked = filter ? batch.filter(filter) : batch;
+      if (!picked.length) { onProgress?.(seen, total); return; }
+      const lines = picked.map(item => {
         const copy = {};
         for (const key of FIELDS) if (!EXPORT_SKIP.has(key) && item[key] !== undefined) copy[key] = item[key];
         return JSON.stringify(copy);
       });
       parts.push(new Blob([(written ? ',\n' : '') + lines.join(',\n')]));
-      written += batch.length;
-      onProgress?.(written, total);
+      written += picked.length;
+      onProgress?.(filter ? seen : written, total);
     }, 20000);
+    // 그룹만 내보낼 때는 머리글의 개수를 실제로 담은 수로 맞춘다.
+    if (filter) parts[0] = JSON.stringify({ ...head, count: written }).slice(0, -1) + ',"records":[';
     parts.push(']}');
     return { blob: new Blob(parts, { type: 'application/json' }), count: written };
   }
