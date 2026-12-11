@@ -127,7 +127,7 @@
     let note;
     try { note = deviceStore.get(key); }
     catch (error) { text.textContent = error.message; }
-    if (!text.textContent) text.textContent = note ? note.text : '날짜를 눌러 기억할 일을 기록하세요.';
+    if (!text.textContent) text.textContent = note ? note.text : '메모 없음';
     button.textContent = note ? '메모 수정' : '메모 작성';
     button.addEventListener('click', () => api.open(year, month, day, button));
     group.append(text, button);
