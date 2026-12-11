@@ -12,8 +12,8 @@ html[data-skin="glass"] body {
   --gl-ink: #1d1d1f;
   --gl-ink-2: #424245;
   --gl-muted: #6e6e73;
-  --gl-accent: #007aff;
-  --gl-accent-2: #3395ff;
+  --gl-accent: #2c2c2e;
+  --gl-accent-2: #636366;
   --gl-fill: rgba(255, 255, 255, .72);
   --gl-fill-strong: rgba(255, 255, 255, .86);
   --gl-edge: rgba(0, 0, 0, .06);
@@ -63,7 +63,7 @@ html[data-skin="glass"] body {
   background-color: #f5f5f7 !important;
   background-image:
     radial-gradient(70vmax 55vmax at 0% 0%, rgba(255, 255, 255, .95), transparent 60%),
-    radial-gradient(60vmax 50vmax at 100% 8%, rgba(214, 228, 245, .7), transparent 62%),
+    radial-gradient(60vmax 50vmax at 100% 8%, rgba(226, 226, 232, .7), transparent 62%),
     radial-gradient(65vmax 55vmax at 92% 100%, rgba(228, 230, 236, .9), transparent 62%),
     radial-gradient(55vmax 45vmax at 4% 96%, rgba(236, 240, 246, .9), transparent 60%),
     linear-gradient(180deg, #fbfbfd 0%, #f2f2f5 100%) !important;
@@ -168,8 +168,8 @@ html[data-skin="glass"] body #view-input .input {
 html[data-skin="glass"] body #view-input .input::placeholder { color: rgba(60, 60, 67, .38); }
 html[data-skin="glass"] body #view-input .input:focus,
 html[data-skin="glass"] body #view-input .input:focus-visible {
-  border-color: rgba(0, 122, 255, .55) !important;
-  box-shadow: 0 0 0 4px rgba(0, 122, 255, .16), 0 1px 0 rgba(255, 255, 255, .8) !important;
+  border-color: rgba(44, 44, 46, .55) !important;
+  box-shadow: 0 0 0 4px rgba(44, 44, 46, .16), 0 1px 0 rgba(255, 255, 255, .8) !important;
 }
 html[data-skin="glass"] body .segmented {
   background: rgba(255, 255, 255, .32) !important;
@@ -199,19 +199,19 @@ html[data-skin="glass"] body .primary-btn {
   border-radius: 22px !important;
   background:
     radial-gradient(120% 90% at 20% -20%, rgba(255, 255, 255, .55), transparent 55%),
-    linear-gradient(180deg, rgba(40, 145, 255, .92), rgba(0, 122, 255, .92)) !important;
+    linear-gradient(180deg, rgba(72, 72, 76, .92), rgba(44, 44, 46, .92)) !important;
   border: 1px solid rgba(255, 255, 255, .55) !important;
   color: #fff !important;
   font-family: var(--gl-sans);
   font-weight: 700 !important;
   letter-spacing: .18em !important;
   text-indent: .18em;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 -2px 6px rgba(0, 60, 140, .25) inset, 0 18px 34px -16px rgba(0, 122, 255, .75) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 -2px 6px rgba(0, 0, 0, .25) inset, 0 18px 34px -16px rgba(44, 44, 46, .75) !important;
   -webkit-backdrop-filter: var(--gl-blur);
   backdrop-filter: var(--gl-blur);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  html[data-skin="glass"] body .primary-btn:hover { filter: brightness(1.06); background: radial-gradient(120% 90% at 20% -20%, rgba(255, 255, 255, .6), transparent 55%), linear-gradient(180deg, rgba(56, 154, 255, .95), rgba(10, 128, 255, .95)) !important; }
+  html[data-skin="glass"] body .primary-btn:hover { filter: brightness(1.06); background: radial-gradient(120% 90% at 20% -20%, rgba(255, 255, 255, .6), transparent 55%), linear-gradient(180deg, rgba(84, 84, 88, .95), rgba(58, 58, 60, .95)) !important; }
 }
 html[data-skin="glass"] body .primary-btn:active { transform: scale(.985); filter: brightness(.96); }
 html[data-skin="glass"] body .lookup-icon,
@@ -239,7 +239,7 @@ html[data-skin="glass"] body .pillar-col.calli-mode .pillar-block.empty {
 html[data-skin="glass"] body .pillar-block.el-wood  { background-color: var(--apple-wood-surface) !important; }
 html[data-skin="glass"] body .pillar-block .han { text-shadow: 0 1px 0 rgba(255, 255, 255, .9), 0 6px 16px rgba(0, 0, 0, .12); }
 html[data-skin="glass"] body .pillar-block.ilgan-block {
-  box-shadow: 0 0 0 2px rgba(0, 122, 255, .7) inset, 0 0 0 5px rgba(255, 255, 255, .55) inset, 0 14px 28px -14px rgba(0, 122, 255, .6) !important;
+  box-shadow: 0 0 0 2px rgba(44, 44, 46, .7) inset, 0 0 0 5px rgba(255, 255, 255, .55) inset, 0 14px 28px -14px rgba(44, 44, 46, .6) !important;
 }
 html[data-skin="glass"] body .pillar-col .he-tag {
   border-radius: 999px !important;
@@ -257,8 +257,8 @@ html[data-skin="glass"] body .luck-item {
 }
 html[data-skin="glass"] body .luck-item.current,
 html[data-skin="glass"] body .luck-item[aria-pressed="true"] {
-  background: linear-gradient(170deg, rgba(255, 255, 255, .92), rgba(240, 246, 255, .7)) !important;
-  box-shadow: 0 0 0 1.5px rgba(0, 122, 255, .65) inset, 0 10px 22px -12px rgba(0, 122, 255, .55) !important;
+  background: linear-gradient(170deg, rgba(255, 255, 255, .92), rgba(246, 246, 248, .7)) !important;
+  box-shadow: 0 0 0 1.5px rgba(44, 44, 46, .65) inset, 0 10px 22px -12px rgba(44, 44, 46, .55) !important;
 }
 html[data-skin="glass"] body .luck-title,
 html[data-skin="glass"] body .sub-luck-label,
@@ -269,7 +269,7 @@ html[data-skin="glass"] body .result-right .luck-title::before { border-radius: 
 html[data-skin="glass"] body .rel-chip { border-radius: 999px !important; background: rgba(255, 255, 255, .5) !important; border-color: var(--gl-edge) !important; }
 html[data-skin="glass"] body .cal-day { border-radius: 14px !important; }
 html[data-skin="glass"] body .cal-day.today,
-html[data-skin="glass"] body .cal-day.is-today { box-shadow: 0 0 0 2px rgba(0, 122, 255, .7) inset !important; }
+html[data-skin="glass"] body .cal-day.is-today { box-shadow: 0 0 0 2px rgba(44, 44, 46, .7) inset !important; }
 html[data-skin="glass"] body .today-chip { background: var(--gl-accent) !important; border-radius: 999px !important; }
 html[data-skin="glass"] body #samePillars60Title { font-family: var(--gl-sans) !important; letter-spacing: -.01em; }
 html[data-skin="glass"] body .cycle-kicker,
@@ -313,8 +313,8 @@ html[data-skin="glass"] body .pt-open,
 html[data-skin="glass"] body .pt-add-item { border-radius: 999px !important; background: rgba(255, 255, 255, .45); }
 html[data-skin="glass"] body .pt-group-chip.on { background: var(--gl-accent) !important; border-color: var(--gl-accent) !important; color: #fff !important; }
 
-::selection { background: rgba(0, 122, 255, .22); }
-html[data-skin="glass"] ::selection { background: rgba(0, 122, 255, .22); color: var(--gl-ink); }
+::selection { background: rgba(44, 44, 46, .22); }
+html[data-skin="glass"] ::selection { background: rgba(44, 44, 46, .22); color: var(--gl-ink); }
 
 
 /* ---------- 2차 다듬기: 점수 깎인 곳 ---------- */
@@ -400,8 +400,8 @@ html[data-skin="glass"] body .day-item:not(.empty) {
   box-shadow: 0 1px 0 #fff inset, 0 4px 10px -8px rgba(0, 0, 0, .35) !important;
 }
 html[data-skin="glass"] body .day-item.today {
-  background: rgba(0, 122, 255, .08) !important;
-  box-shadow: 0 0 0 2px rgba(0, 122, 255, .75) !important;
+  background: rgba(44, 44, 46, .08) !important;
+  box-shadow: 0 0 0 2px rgba(44, 44, 46, .75) !important;
 }
 html[data-skin="glass"] body .day-item.today .d-num { color: var(--gl-accent) !important; }
 @media (hover: hover) {
@@ -451,7 +451,7 @@ html[data-skin="glass"] body #savedSearch {
   box-shadow: 0 1px 2px rgba(0, 0, 0, .08) inset, var(--gl-shadow) !important;
   font-family: var(--gl-sans);
 }
-html[data-skin="glass"] body #savedSearch:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(0, 122, 255, .16), var(--gl-shadow) !important; border-color: rgba(0, 122, 255, .5) !important; }
+html[data-skin="glass"] body #savedSearch:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(44, 44, 46, .16), var(--gl-shadow) !important; border-color: rgba(44, 44, 46, .5) !important; }
 html[data-skin="glass"] body .saved-card .sgroup-btn {
   width: fit-content !important; justify-self: start; min-height: 34px;
   padding: 0 14px !important; border-radius: 999px !important;
@@ -475,13 +475,13 @@ html[data-skin="glass"] body .modal select {
   font-family: var(--gl-sans);
 }
 html[data-skin="glass"] body .modal input:focus-visible,
-html[data-skin="glass"] body .modal textarea:focus-visible { outline: none; border-color: rgba(0, 122, 255, .5) !important; box-shadow: 0 0 0 4px rgba(0, 122, 255, .16) !important; }
+html[data-skin="glass"] body .modal textarea:focus-visible { outline: none; border-color: rgba(44, 44, 46, .5) !important; box-shadow: 0 0 0 4px rgba(44, 44, 46, .16) !important; }
 html[data-skin="glass"] body .modal button { border-radius: 14px !important; }
 html[data-skin="glass"] body .modal button.primary {
   border: 0 !important;
   border-radius: 16px !important;
-  background: radial-gradient(120% 90% at 20% -20%, rgba(255, 255, 255, .5), transparent 55%), linear-gradient(180deg, rgba(40, 145, 255, .95), rgba(0, 122, 255, .95)) !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 10px 22px -12px rgba(0, 122, 255, .8) !important;
+  background: radial-gradient(120% 90% at 20% -20%, rgba(255, 255, 255, .5), transparent 55%), linear-gradient(180deg, rgba(72, 72, 76, .95), rgba(44, 44, 46, .95)) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 10px 22px -12px rgba(44, 44, 46, .8) !important;
   color: #fff !important;
 }
 html[data-skin="glass"] body .modal .pt-pair,
@@ -495,8 +495,8 @@ html[data-skin="glass"] body .similar-card .sc-pillars span {
   color: var(--gl-ink) !important;
 }
 html[data-skin="glass"] body .similar-card .sc-pillars span.m {
-  border-color: rgba(0, 122, 255, .35) !important;
-  background: rgba(0, 122, 255, .10) !important;
+  border-color: rgba(44, 44, 46, .35) !important;
+  background: rgba(44, 44, 46, .10) !important;
   color: var(--gl-accent) !important;
 }
 html[data-skin="glass"] body .similar-card .sc-score.high { color: var(--gl-accent) !important; }
@@ -559,25 +559,39 @@ html[data-skin="glass"] body #view-input .input:focus-visible,
 html[data-skin="glass"] body #savedSearch:focus-visible,
 html[data-skin="glass"] body .modal input:focus-visible,
 html[data-skin="glass"] body .modal textarea:focus-visible {
-  border-color: rgba(0, 122, 255, .8) !important;
-  box-shadow: 0 0 0 3.5px rgba(0, 122, 255, .25) !important;
+  border-color: rgba(44, 44, 46, .8) !important;
+  box-shadow: 0 0 0 3.5px rgba(44, 44, 46, .25) !important;
 }
 
-/* 주 버튼: 시스템 파랑 */
+/* 주 버튼: 진한 회색 유리 */
 html[data-skin="glass"] body .primary-btn,
 html[data-skin="glass"] body .modal button.primary,
 html[data-skin="glass"] body .sc-action.primary,
 html[data-skin="glass"] body .bottom-bar .bb.primary {
-  background: linear-gradient(180deg, #1a8cff, #007aff) !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 52%),
+    linear-gradient(180deg, rgba(64, 64, 68, .9), rgba(28, 28, 30, .92)) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
   border: 0 !important;
   border-radius: 12px !important;
   color: #fff !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 1px 2px rgba(0, 0, 0, .1), 0 6px 16px -8px rgba(0, 122, 255, .55) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .22) inset, 0 0 0 .5px rgba(255, 255, 255, .08) inset, 0 0 0 .5px rgba(0, 0, 0, .35), 0 1px 2px rgba(0, 0, 0, .14), 0 8px 20px -10px rgba(0, 0, 0, .45) !important;
 }
 @media (hover: hover) {
   html[data-skin="glass"] body .primary-btn:hover,
-  html[data-skin="glass"] body .modal button.primary:hover { background: linear-gradient(180deg, #2b95ff, #0a7cf0) !important; filter: none; }
+  html[data-skin="glass"] body .modal button.primary:hover,
+  html[data-skin="glass"] body .sc-action.primary:hover,
+  html[data-skin="glass"] body .bottom-bar .bb.primary:hover {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 52%),
+      linear-gradient(180deg, rgba(78, 78, 82, .92), rgba(40, 40, 42, .94)) !important;
+    filter: none;
+  }
 }
+html[data-skin="glass"] body .primary-btn:active,
+html[data-skin="glass"] body .modal button.primary:active,
+html[data-skin="glass"] body .bottom-bar .bb.primary:active { transform: scale(.985); }
 html[data-skin="glass"] body .modal #similarClose {
   background: rgba(118, 118, 128, .12) !important;
   color: var(--gl-ink) !important;
@@ -628,7 +642,7 @@ html[data-skin="glass"] .skin-toggle .skin-opt[data-opt="glass"] {
   box-shadow: 0 0 0 .5px rgba(0, 0, 0, .04), 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04);
 }
 .skin-toggle:focus-visible { outline: 2px solid var(--sk-seal, #b8321f); outline-offset: 2px; }
-html[data-skin="glass"] .skin-toggle:focus-visible { outline-color: var(--gl-accent, #007aff); }
+html[data-skin="glass"] .skin-toggle:focus-visible { outline-color: var(--gl-accent, #2c2c2e); }
 @media (max-width: 360px) { .skin-toggle .skin-opt { min-width: 34px; padding: 0 7px; } }
 
 /* 흐림이 안 되는 브라우저에서는 조금 더 진한 유리 */
