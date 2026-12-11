@@ -613,6 +613,25 @@ html[data-skin="glass"] body .bottom-bar .bb { border-radius: 12px !important; b
 html[data-skin="glass"] body #view-input .time-prefs { margin-top: 12px !important; }
 html[data-skin="glass"] body .skin-toggle { border-radius: 10px !important; padding: 2px !important; background: rgba(118, 118, 128, .12) !important; border: 0 !important; box-shadow: none !important; }
 html[data-skin="glass"] .skin-toggle .skin-opt { border-radius: 8px !important; }
+
+/* 한자 선명하게: 번짐 효과·흐린 그림자·겹친 유리 흐림 끄기 */
+html[data-skin="glass"] body .pillar-block .han,
+html[data-skin="glass"] body .pillars-4 .pillar-block .han {
+  text-shadow: none !important;
+  filter: none !important;
+  animation-name: gl-han-in !important;
+  animation-duration: .45s !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+html[data-skin="glass"] body .pillar-block,
+html[data-skin="glass"] body .pillar-col.calli-mode .pillar-block,
+html[data-skin="glass"] body .pillar-col.calli-mode .pillar-block.empty {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-skin="glass"] body .view.active > .input-head .view-kicker { animation-name: gl-rise !important; }
+@keyframes gl-han-in { from { opacity: 0; } to { opacity: 1; } }
 } /* @media screen */
 
 /* ---------- 겉모습 바꾸기 버튼 (두 겉모습 공통): 한지 | 유리 두 칸 ---------- */
