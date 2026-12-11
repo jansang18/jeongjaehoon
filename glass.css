@@ -58,15 +58,16 @@ html[data-skin="glass"] body {
   --apple-water-surface: rgba(31, 79, 168, .09);
 }
 
-/* ---------- 바탕: 맑은 색이 번진 하늘 ---------- */
+/* ---------- 바탕: 맥북 배경화면처럼 번진 빛 ---------- */
 html[data-skin="glass"] body {
-  background-color: #f5f5f7 !important;
+  background-color: #dfe9f5 !important;
   background-image:
-    radial-gradient(70vmax 55vmax at 0% 0%, rgba(255, 255, 255, .95), transparent 60%),
-    radial-gradient(60vmax 50vmax at 100% 8%, rgba(226, 226, 232, .7), transparent 62%),
-    radial-gradient(65vmax 55vmax at 92% 100%, rgba(228, 230, 236, .9), transparent 62%),
-    radial-gradient(55vmax 45vmax at 4% 96%, rgba(236, 240, 246, .9), transparent 60%),
-    linear-gradient(180deg, #fbfbfd 0%, #f2f2f5 100%) !important;
+    radial-gradient(75vmax 55vmax at -5% -10%, rgba(255, 196, 150, .85), transparent 60%),
+    radial-gradient(60vmax 50vmax at 105% 0%, rgba(120, 186, 255, .75), transparent 62%),
+    radial-gradient(70vmax 60vmax at 100% 105%, rgba(40, 132, 220, .55), transparent 62%),
+    radial-gradient(60vmax 50vmax at -5% 100%, rgba(90, 205, 200, .6), transparent 62%),
+    radial-gradient(45vmax 35vmax at 50% 45%, rgba(255, 236, 214, .55), transparent 70%),
+    linear-gradient(160deg, #f6e7dc 0%, #dce9f7 55%, #c9ddf2 100%) !important;
   background-attachment: fixed !important;
   color: var(--gl-ink) !important;
   font-family: var(--gl-sans);
