@@ -1677,7 +1677,7 @@
   }
 </style>
   <link rel="preload" href="noto-serif-kr-hanja-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="apple.css?v=20261205-death">
+  <link rel="stylesheet" href="apple.css?v=20261211-noir">
   <link rel="stylesheet" href="calendar-notes.css?v=20261007-softpink">
   <link rel="stylesheet" href="reading.css?v=20261027-design10">
   <link rel="stylesheet" href="building-lookup.css?v=20261027-design10">
@@ -1704,9 +1704,9 @@
   </nav>
 
   <section class="view active" id="view-input" role="tabpanel" aria-labelledby="tab-input">
-    <header class="view-head">
+    <header class="view-head input-head">
+      <span class="view-kicker" aria-hidden="true">四柱 · 命盤</span>
       <h2>사주 입력</h2>
-      <p>생년월일과 태어난 시간을 입력하면 원국과 운의 흐름을 펼칩니다.</p>
     </header>
     <div class="input-card">
     <div class="field">
@@ -1785,23 +1785,11 @@
 
     </div>
 
-    <section class="input-guide" aria-labelledby="inputGuideTitle">
-      <h3 id="inputGuideTitle">명반을 펼친 뒤, 이렇게 읽어보세요</h3>
-      <div class="input-guide-grid">
-        <article><h4>원국</h4><p>네 기둥과 오행을 보고, 대운부터 일운까지 흐름을 이어보세요.</p></article>
-        <article><h4>저장</h4><p>자주 보는 명반을 저장하고, 내보내기로 따로 보관하세요.</p></article>
-        <article><h4>만세력</h4><p>날짜별 간지를 살피고, 기억할 날에는 나만의 메모를 남기세요.</p></article>
-      </div>
-    </section>
-    <div class="note-text" style="margin-top: 20px;">
-      <strong>殘像 정재훈역학원</strong>은 서기 1026년부터 2099년까지 약 1,000년의 만세력을 지원합니다. 원국에서 대운→세운→월운→일운을 차례로 펼쳐볼 수 있습니다.
-    </div>
   </section>
 
   <section class="view" id="view-result" role="tabpanel" aria-labelledby="tab-result" hidden>
     <header class="view-head result-head">
       <h2>원국</h2>
-      <p>입력한 생년월일로 원국과 운의 흐름을 펼칩니다.</p>
     </header>
     <div class="view-empty"><p>먼저 <strong>입력</strong> 탭에서 사주를 펼쳐주세요.</p></div>
   </section>
@@ -1832,7 +1820,6 @@
   <section class="view" id="view-saved" role="tabpanel" aria-labelledby="tab-saved" hidden>
     <header class="view-head saved-head">
       <h2>저장한 명반</h2>
-      <p>자주 보는 원국을 다시 열거나 백업할 수 있습니다.</p>
     </header>
     <div id="savedContent" style="padding-top: 12px;"></div>
   </section>
@@ -11953,7 +11940,7 @@ Sigrid Niehaus|19641229|F|
 <script src="annual-reading.js"></script>
 <script src="unified-reading.js"></script>
 <script src="people-supplement.js?v=20260919"></script>
-<script src="calendar-notes.js?v=20261001"></script>
+<script src="calendar-notes.js?v=20261211"></script>
 <script>
 /* 전역 에러 핸들러 — 콘솔에만 기록 (화면 오버레이는 iOS에서 인터랙션을 막을 수 있어 제거) */
 window.addEventListener('error', function(e) {
@@ -12398,7 +12385,6 @@ function renderSamePillars60(saju, existingReport) {
         <div>
           <span class="cycle-kicker">천년의 기록 · ${report.searchStartYear}–${report.searchEndYear}</span>
           <h2 id="samePillars60Title">1,000년 같은 기둥</h2>
-          <p>${report.searchStartYear}년부터 ${report.searchEndYear}년까지 ${report.cycleCount}개의 60년 순환을 대조했습니다.</p>
         </div>
         <div class="cycle-seal" aria-hidden="true">↺</div>
       </div>
@@ -15450,9 +15436,7 @@ function renderSamePillarPeople(root, people, dates) {
 
   const note = document.createElement('p');
   note.className = 'cycle-people-note';
-  note.textContent = people.some(person => person.curated)
-    ? '위키백과 결과와 나무위키·공식 프로필의 생년월일을 교차 확인한 보강 목록입니다. 보강 인물 링크는 공식 출처로 연결됩니다.'
-    : 'Wikidata 후보를 한국어 위키백과 본문의 생년월일과 교차 확인한 결과입니다.';
+  note.textContent = '';
   body.appendChild(note);
 }
 
@@ -15494,7 +15478,7 @@ async function loadSamePillarPeople(report, forceRefresh) {
     if (localPeople.length) {
       renderSamePillarPeople(currentRoot, localPeople, dates);
       const note = currentRoot.querySelector('.cycle-people-note');
-      if (note) note.textContent += ' 온라인 조회가 불가능해 내장 보강 목록만 표시합니다.';
+      if (note) note.textContent = '온라인 조회가 안 되어 내장 목록만 표시합니다.';
       return;
     }
     currentRoot.setAttribute('aria-busy', 'false');
@@ -15800,9 +15784,7 @@ function renderSameBirthdayPeople(root, people, date) {
 
   const note = document.createElement('p');
   note.className = 'cycle-people-note';
-  note.textContent = people.some(person => person.curated)
-    ? '같은 양력 생년월일 기준입니다. 나무위키·공식 프로필 교차 확인 인물은 조회수 순위 없이 보강하며, 링크는 공식 출처로 연결됩니다.'
-    : '한국어 위키백과의 양력 생년월일과 최근 30일 조회수 합계 기준입니다.';
+  note.textContent = '';
   body.appendChild(note);
 }
 
@@ -15839,7 +15821,7 @@ async function loadSameBirthdayPeople(saju, forceRefresh) {
     if (localPeople.length) {
       renderSameBirthdayPeople(currentRoot, localPeople, date);
       const note = currentRoot.querySelector('.cycle-people-note');
-      if (note) note.textContent += ' 온라인 조회가 불가능해 내장 보강 목록만 표시합니다.';
+      if (note) note.textContent = '온라인 조회가 안 되어 내장 목록만 표시합니다.';
       return;
     }
     currentRoot.setAttribute('aria-busy', 'false');

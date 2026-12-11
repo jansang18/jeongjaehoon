@@ -609,8 +609,7 @@ async function inspectShellWidth(page, width) {
       inputView: box('#view-input'),
       search: box('.person-search-btn'),
       card: box('.input-card'),
-      action: box('.primary-btn'),
-      note: box('#view-input .note-text')
+      action: box('.primary-btn')
     };
   });
 

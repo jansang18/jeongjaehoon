@@ -3176,3 +3176,266 @@ body.dark #personSearchModal .ps-item {
 .day-item.death-day .d-num { color: #b9a3ef !important; }
 .today-chip.death-chip { background: #8e6fd1 !important; color: #fff !important; box-shadow: none !important; }
 .result-head .death-date { color: #b9a3ef; }
+
+/* ================================================================
+   殘像 漆黑 (2026-12-11 대표 요청: "간지나게", 쓸데없는 안내 걷어내기)
+   명품관의 뼈대(그래파이트 · 은색 선 · 빨강은 주 버튼과 선택에만)는 그대로 두고
+   먹 같은 검정, 붉은 잔광, 붓글씨 낙관 워터마크, 명조 제목으로 무게를 더한다.
+   크기·칸 비율·누르는 영역(44px 이상)은 바꾸지 않는다. 오행 색은 그대로.
+   ================================================================ */
+:root, :root.dark, body, body.dark {
+  --apple-bg: #070708;
+  --apple-surface: #111113;
+  --apple-surface-2: #19191c;
+  --apple-inset: #0c0c0e;
+  --apple-separator: rgba(255, 255, 255, .075);
+  --apple-separator-strong: #34343a;
+  --jj-red: #d1233a;
+  --jj-red-deep: #8f1022;
+  --jj-glow: rgba(209, 35, 58, .38);
+  --jj-hair: linear-gradient(90deg, transparent, rgba(209, 35, 58, .85) 18%, rgba(255, 255, 255, .22) 50%, rgba(209, 35, 58, .85) 82%, transparent);
+}
+
+/* 바탕: 위에서 비치는 붉은 잔광 + 아주 옅은 결, 아래로 갈수록 칠흑 */
+html body {
+  background-color: var(--apple-bg) !important;
+  background-image:
+    radial-gradient(60% 420px at 50% -160px, rgba(209, 35, 58, .20), transparent 70%),
+    radial-gradient(40% 300px at 92% -80px, rgba(255, 255, 255, .05), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .012) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #0e0e10 0, #070708 520px) !important;
+  background-size: auto !important;
+  background-attachment: fixed !important;
+}
+/* 붓글씨 殘像을 화면 오른쪽 아래에 먹물 자국처럼 크게 깔아 둔다 (누르는 것 없음) */
+body::after {
+  content: "";
+  position: fixed;
+  right: -6vw;
+  bottom: -4vh;
+  z-index: 0;
+  width: min(72vw, 760px);
+  aspect-ratio: 2.2 / 1;
+  background: #ffffff;
+  opacity: .035;
+  -webkit-mask: url("jansang-calligraphy-brush.webp") center / contain no-repeat;
+  mask: url("jansang-calligraphy-brush.webp") center / contain no-repeat;
+  pointer-events: none;
+}
+.app { position: relative; z-index: 1; }
+
+/* 머리: 상호를 조금 크게, 낙관은 붉게 빛나게 */
+.top-bar .title .brand-main { font-size: 1.12em; }
+.top-bar .title .title-sub { letter-spacing: .12em !important; }
+.brand-seal {
+  background: linear-gradient(160deg, #e0303f, var(--jj-red-deep)) !important;
+  box-shadow: 0 0 14px var(--jj-glow), inset 0 0 0 1.5px rgba(255, 235, 225, .32) !important;
+}
+.app > .top-bar { border-bottom: 0 !important; position: relative; }
+.app > .top-bar::after,
+.app > .tabs::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--jj-hair);
+  opacity: .55;
+  pointer-events: none;
+}
+.app > .tabs { position: relative; border-bottom: 0 !important; }
+@media (min-width: 880px) { .app > .tabs::after { content: none; } }
+@media (max-width: 879px) { .app > .top-bar::after { content: none; } }
+
+/* 탭: 고른 탭에 붉은 선이 은은하게 번진다 */
+.tab { color: var(--apple-tertiary) !important; transition: color .15s ease; }
+.tab.active { color: #fff !important; text-shadow: 0 0 18px rgba(255, 255, 255, .18); }
+.tab.active::after { background: var(--jj-red) !important; box-shadow: 0 0 10px var(--jj-glow), 0 0 2px var(--jj-red); }
+@media (hover: hover) { .tab:not(.active):hover { color: var(--apple-label) !important; } }
+
+/* 화면 제목: 명조 + 넓은 자간, 위에 한자 작은 머리말, 아래 붉은 짧은 획 */
+.view-head:not(.cal-head) { border-bottom: 0 !important; position: relative; }
+.view-head h2 {
+  font-size: clamp(20px, 3.4vw, 26px) !important;
+  letter-spacing: .32em !important;
+  text-indent: .32em;
+  color: #fff;
+}
+.view-head:not(.cal-head):not(.result-head):not(.fortune-head)::after {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 2px;
+  margin: 8px auto 0;
+  background: var(--jj-red);
+  box-shadow: 0 0 10px var(--jj-glow);
+}
+#view-saved .saved-head::after { width: 28px; height: 2px; box-shadow: 0 0 10px var(--jj-glow); background: var(--jj-red) !important; }
+.view-kicker {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--jj-red);
+  font-family: var(--app-font-serif);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .5em;
+  text-indent: .5em;
+}
+#view-input .input-head { padding: 14px 0 6px !important; }
+
+/* 카드: 칠흑 판에 위쪽 붉은·은빛 가는 선 하나 */
+.input-card,
+.oguk-card,
+.same-pillars-card,
+.saved-card,
+.day-detail,
+.cal-grid {
+  position: relative;
+  background: linear-gradient(180deg, rgba(24, 24, 27, .92), rgba(14, 14, 16, .92)) !important;
+  border: 1px solid var(--apple-separator) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 18px 40px -24px rgba(0, 0, 0, .9) !important;
+}
+.input-card::before,
+.oguk-card::before,
+.same-pillars-card::before {
+  content: "" !important;
+  position: absolute;
+  top: -1px;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: var(--jj-hair) !important;
+  pointer-events: none;
+}
+
+/* 입력칸: 안으로 파인 검은 홈, 고르면 붉은 테두리가 번진다 */
+#view-input .field-label { color: var(--apple-tertiary) !important; font-size: 12px !important; letter-spacing: .16em; }
+#view-input .input {
+  background: #08080a !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  color: #fff !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .06em;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+#view-input .input::placeholder { color: #55555c; letter-spacing: .04em; }
+#view-input .input:focus,
+#view-input .input:focus-visible {
+  outline: none !important;
+  border-color: var(--jj-red) !important;
+  box-shadow: 0 0 0 3px rgba(209, 35, 58, .18), 0 0 18px -4px var(--jj-glow) !important;
+}
+.segmented { background: #08080a !important; border-color: rgba(255, 255, 255, .08) !important; }
+.segmented button { color: var(--apple-tertiary) !important; letter-spacing: .14em; }
+.segmented button.active,
+body.dark .segmented button.active {
+  background: linear-gradient(180deg, #f4f4f2, #bdbdc2) !important;
+  color: #09090a !important;
+  font-weight: 800 !important;
+  box-shadow: inset 0 1px 0 #fff, 0 4px 14px -6px rgba(255, 255, 255, .35) !important;
+}
+
+/* 주 버튼: 붉은 쇳물. 누르면 빛이 한 번 스친다 */
+.primary-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #e1283f 0%, #b3172c 55%, #8f1022 100%) !important;
+  border: 1px solid rgba(255, 120, 130, .35) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 10px 28px -10px var(--jj-glow), 0 0 0 1px rgba(0, 0, 0, .6) !important;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .35);
+  transition: transform .12s ease, box-shadow .2s ease;
+}
+.primary-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 30%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .28), transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .primary-btn:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 14px 34px -10px rgba(209, 35, 58, .55), 0 0 0 1px rgba(0, 0, 0, .6) !important; }
+  .primary-btn:hover::after { left: 120%; transition: left .7s ease; }
+}
+.primary-btn:active { transform: translateY(1px); }
+
+/* 인물 검색·건물 조회: 넓은 화면에서는 나란히 두 칸 */
+.lookup-trigger,
+.building-lookup {
+  background: rgba(12, 12, 14, .85) !important;
+  border-color: rgba(255, 255, 255, .07) !important;
+}
+.lookup-icon, .lookup-chevron { color: var(--jj-red) !important; }
+.lookup-copy strong { letter-spacing: .06em; }
+.lookup-copy small { color: #77777e !important; }
+@media (hover: hover) {
+  .lookup-trigger:hover,
+  .building-lookup:hover { border-color: rgba(209, 35, 58, .45) !important; }
+}
+@media (min-width: 560px) {
+  .input-lookups { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .input-lookups .building-lookup[open] { grid-column: 1 / -1; }
+}
+
+/* 원국: 네 기둥 판에 깊이, 일간은 붉게 타오르게 */
+.pillar-block {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), inset 0 -10px 18px -12px rgba(0, 0, 0, .55) !important;
+}
+.pillar-block.ilgan-block {
+  box-shadow: inset 0 0 0 1.5px var(--jj-red), 0 0 22px -4px var(--jj-glow), inset 0 1px 0 rgba(255, 255, 255, .12) !important;
+}
+.result-head .name { font-family: var(--app-font-serif) !important; letter-spacing: .14em; color: #fff; }
+.result-head .name .age-inline { letter-spacing: 0 !important; font-family: var(--app-font-ui); color: var(--apple-secondary); }
+
+/* 운 흐름 제목: 붉은 마름모 하나로 구분 */
+.result-right .luck-title,
+.luck-title,
+.sub-luck-label { letter-spacing: .12em; font-weight: 700 !important; }
+.luck-title::before,
+.sub-luck-label::before,
+.result-right .luck-title::before {
+  content: "" !important;
+  display: inline-block !important;
+  width: 6px;
+  height: 6px;
+  margin: 0 8px 2px 0;
+  vertical-align: middle;
+  background: var(--jj-red) !important;
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px var(--jj-glow);
+}
+
+/* 1,000년 같은 기둥: 머리말 붉게, 빈 각주는 숨김 */
+.cycle-kicker,
+.cycle-people-kicker { color: var(--jj-red) !important; letter-spacing: .14em; }
+#samePillars60Title { font-family: var(--app-font-serif) !important; letter-spacing: .1em; }
+.cycle-people-note:empty { display: none !important; }
+
+/* 만세력: 오늘 칸에 붉은 잔광 */
+.cal-day.today,
+.cal-day.is-today { box-shadow: inset 0 0 0 1px var(--jj-red), 0 0 18px -6px var(--jj-glow) !important; }
+.calendar-note-preview { color: var(--apple-tertiary) !important; }
+
+/* 아래 버튼 줄: 유리처럼 비치는 검정 */
+.bottom-bar {
+  background: rgba(12, 12, 14, .78) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border-color: rgba(255, 255, 255, .08) !important;
+  box-shadow: 0 -12px 30px -18px rgba(0, 0, 0, .9) !important;
+}
+.bottom-bar .bb.primary {
+  background: linear-gradient(180deg, #e1283f, #9e1326) !important;
+  color: #fff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 6px 18px -8px var(--jj-glow) !important;
+}
+
+::selection { background: rgba(209, 35, 58, .5); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tab, .primary-btn, #view-input .input { transition: none !important; }
+}
