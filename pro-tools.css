@@ -33,8 +33,7 @@ html body .pt-open { border-color: var(--sk-seal); color: var(--sk-seal); font-w
 html body .pt-open:hover, html body .pt-add-item:hover, html body .pt-group-chip:hover { background: rgba(184, 50, 31, .06); }
 
 /* 나란히 보기 */
-html body #similarModal .modal:has(.pt-multi) { max-width: min(940px, 96vw); }
-html body #similarModal .similar-body:has(.pt-multi) { max-height: 70vh; }
+html body #similarModal .modal:has(.pt-multi) { width: min(940px, calc(100vw - 32px)) !important; max-width: none; }
 @media (max-width: 640px) {
   html body .pt-multi[data-count="3"] { --n: 1; }
   html body .pt-multi[data-count="3"] .pt-cell { max-width: 60px; }
