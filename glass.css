@@ -460,6 +460,33 @@ html[data-skin="glass"] body .saved-card .sgroup-btn {
 }
 html[data-skin="glass"] body .saved-card .sfav,
 html[data-skin="glass"] body .saved-card .sdel { border-radius: 999px !important; }
+html[data-skin="glass"] body .day-detail { overflow: hidden; }
+html[data-skin="glass"] body .saved-card .mini-pillars span,
+html[data-skin="glass"] body .saved-card [class*="pillar"] > span { border-radius: 6px !important; }
+
+/* 비교·메모 같은 창 안쪽: 입력칸과 버튼도 둥근 유리 */
+html[data-skin="glass"] body .modal input:not([type="checkbox"]):not([type="radio"]),
+html[data-skin="glass"] body .modal textarea,
+html[data-skin="glass"] body .modal select {
+  background: rgba(255, 255, 255, .6) !important;
+  border: 1px solid var(--gl-edge) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 2px rgba(38, 30, 110, .08) inset !important;
+  font-family: var(--gl-sans);
+}
+html[data-skin="glass"] body .modal input:focus-visible,
+html[data-skin="glass"] body .modal textarea:focus-visible { outline: none; border-color: rgba(79, 70, 229, .5) !important; box-shadow: 0 0 0 4px rgba(79, 70, 229, .16) !important; }
+html[data-skin="glass"] body .modal button { border-radius: 14px !important; }
+html[data-skin="glass"] body .modal button.primary {
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: radial-gradient(120% 90% at 20% -20%, rgba(255, 255, 255, .5), transparent 55%), linear-gradient(180deg, rgba(110, 96, 255, .95), rgba(79, 70, 229, .95)) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 10px 22px -12px rgba(79, 70, 229, .8) !important;
+  color: #fff !important;
+}
+html[data-skin="glass"] body .modal .pt-pair,
+html[data-skin="glass"] body .modal [class*="similar-item"],
+html[data-skin="glass"] body .modal [class*="sim-card"] { border-radius: 18px !important; }
 } /* @media screen */
 
 /* ---------- 겉모습 바꾸기 버튼 (두 겉모습 공통): 한지 | 유리 두 칸 ---------- */
