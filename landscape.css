@@ -284,3 +284,15 @@ html[data-skin=glass] {
   }
 }
 }
+
+/* Tone down bright whites equally across all screens, including dialogs. */
+@media screen and (forced-colors: none) {
+  html::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    background: rgb(0 0 0 / 3%);
+    pointer-events: none;
+  }
+}
