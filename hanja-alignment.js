@@ -81,7 +81,7 @@
     const originX = (line.left + line.right - metrics.width) / 2;
     const x = (bounds.left + bounds.right) / 2 - (originX + (metrics.actualBoundingBoxRight - metrics.actualBoundingBoxLeft) / 2);
     const y = (bounds.top + bounds.bottom) / 2 - (baseline + (metrics.actualBoundingBoxDescent - metrics.actualBoundingBoxAscent) / 2);
-    const limit = Math.min(12, size * 0.2, bounds.height * 0.2);
+    const limit = Math.min(cell.classList.contains("pillar-block") ? 24 : 12, size * 0.2, bounds.height * 0.2);
     if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > limit || Math.abs(y) > limit) return;
     apply(element, x, y);
   }

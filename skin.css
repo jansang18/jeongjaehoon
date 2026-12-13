@@ -325,18 +325,6 @@ html body .pillar-block.empty .han {
   font-weight: 900 !important;
   text-shadow: 0 0 .5px currentColor, 0 2px 0 rgba(21, 18, 14, .06);
 }
-/* 오행은 글자색 + 아래 작은 물감 점 */
-html body .pillar-block[class*="el-"]::after {
-  content: "";
-  position: absolute;
-  right: 8%;
-  bottom: 8%;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: .9;
-}
 html body .pillar-block { position: relative; }
 html body .pillar-block.el-wood { color: var(--apple-wood-foreground); }
 html body .pillar-block.el-fire { color: var(--apple-fire-foreground); }
