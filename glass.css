@@ -109,8 +109,7 @@ html[data-skin="glass"] body .brand-seal {
   transform: none;
   box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 6px 14px -6px rgba(255, 59, 48, .7) !important;
 }
-html[data-skin="glass"] body .icon-btn,
-html[data-skin="glass"] body .skin-toggle {
+html[data-skin="glass"] body .icon-btn {
   background: var(--gl-sheen), var(--gl-fill) !important;
   -webkit-backdrop-filter: var(--gl-blur);
   backdrop-filter: var(--gl-blur);
@@ -604,16 +603,13 @@ html[data-skin="glass"] body .lookup-trigger,
 html[data-skin="glass"] body .building-lookup,
 html[data-skin="glass"] body .time-prefs { border-radius: 14px !important; }
 html[data-skin="glass"] body .modal { border-radius: 20px !important; }
-html[data-skin="glass"] body .icon-btn,
-html[data-skin="glass"] body .skin-toggle { background: rgba(255, 255, 255, .75) !important; border: 1px solid rgba(0, 0, 0, .06) !important; box-shadow: 0 1px 2px rgba(0, 0, 0, .05) !important; }
+html[data-skin="glass"] body .icon-btn { background: rgba(255, 255, 255, .75) !important; border: 1px solid rgba(0, 0, 0, .06) !important; box-shadow: 0 1px 2px rgba(0, 0, 0, .05) !important; }
 html[data-skin="glass"] body .modal-bg { background: rgba(0, 0, 0, .18) !important; }
 
 /* 맥 마감 2: 아래 막대, 버튼 모양, 간격 */
 html[data-skin="glass"] body .bottom-bar { background: rgba(250, 250, 252, .82) !important; border-top: 1px solid rgba(0, 0, 0, .06) !important; box-shadow: none !important; }
 html[data-skin="glass"] body .bottom-bar .bb { border-radius: 12px !important; background: rgba(118, 118, 128, .1) !important; border: 0 !important; box-shadow: none !important; color: var(--gl-ink) !important; }
 html[data-skin="glass"] body #view-input .time-prefs { margin-top: 12px !important; }
-html[data-skin="glass"] body .skin-toggle { border-radius: 10px !important; padding: 2px !important; background: rgba(118, 118, 128, .12) !important; border: 0 !important; box-shadow: none !important; }
-html[data-skin="glass"] .skin-toggle .skin-opt { border-radius: 8px !important; }
 
 /* 한자 선명하게: 번짐 효과·흐린 그림자·겹친 유리 흐림 끄기 */
 html[data-skin="glass"] body .pillar-block .han,
@@ -638,36 +634,6 @@ html[data-skin="glass"] body .pt-geok > summary { padding: 14px 18px !important;
 html[data-skin="glass"] body .pt-geok-body { padding: 0 18px 14px !important; }
 
 } /* @media screen */
-
-/* ---------- 겉모습 바꾸기 버튼 (두 겉모습 공통): 한지 | 유리 두 칸 ---------- */
-.skin-toggle {
-  display: inline-flex; align-items: center; gap: 2px;
-  min-height: 44px; padding: 4px;
-  border: 1px solid var(--sk-hair-2, rgba(21, 18, 14, .28));
-  border-radius: 999px;
-  background: transparent;
-  color: var(--sk-muted, #6b6257);
-  font: inherit; font-size: 13px; font-weight: 700; line-height: 1;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.skin-toggle .skin-opt {
-  display: grid; place-items: center;
-  min-width: 40px; height: 34px; padding: 0 10px;
-  border-radius: 999px;
-  transition: background .25s ease, color .25s ease, box-shadow .25s ease;
-}
-html:not([data-skin="glass"]) .skin-toggle .skin-opt[data-opt="hanji"] {
-  background: var(--sk-ink, #15120e); color: var(--sk-paper, #f2ebdd);
-}
-html[data-skin="glass"] .skin-toggle .skin-opt[data-opt="glass"] {
-  background: linear-gradient(180deg, rgba(255, 255, 255, .98), rgba(255, 255, 255, .74));
-  color: var(--gl-ink, #1d1d1f);
-  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .04), 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04);
-}
-.skin-toggle:focus-visible { outline: 2px solid var(--sk-seal, #b8321f); outline-offset: 2px; }
-html[data-skin="glass"] .skin-toggle:focus-visible { outline-color: var(--gl-accent, #2c2c2e); }
-@media (max-width: 360px) { .skin-toggle .skin-opt { min-width: 34px; padding: 0 7px; } }
 
 /* 흐림이 안 되는 브라우저에서는 조금 더 진한 유리 */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {

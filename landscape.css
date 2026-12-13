@@ -1,20 +1,5 @@
-/* Layered important rules override the existing theme for both layouts. */
+/* Layered important rules override the existing theme for the glass layout. */
 @layer landscape {
-html:not([data-skin=glass]) body {
-  --sk-paper:#f8f6ef!important; --sk-ink:#20312f!important; --sk-card:#fffefa!important; --sk-muted:#65695e!important;
-  --sk-seal:#ac3929!important; --line:#deded5;
-  background:var(--sk-paper) !important;
-}
-html:not([data-skin=glass]) body::after {display:none!important}
-html body:has(#view-input.active)::before {
-  --sky:clamp(295px,35vh,390px);
-  content:"";position:absolute!important;inset:var(--sky) auto auto 0!important;
-  width:100%;height:max(510px,calc(100vh - var(--sky)))!important;
-  background:radial-gradient(circle at 38.9% 25%,var(--sun,#ca5038) calc(4vw - 1px),transparent 4vw),
-    url(landscape.webp) left bottom / 100% 100% no-repeat!important;
-  mask-image:linear-gradient(transparent,#000 12%)!important;
-  pointer-events:none;z-index:0;
-}
 html {
   .top-bar .title .title-sub,.tab {letter-spacing:.04em!important}
   .app > .top-bar {border-color:#20312f33!important}
@@ -101,14 +86,6 @@ html {
 @media(max-width:879px){
   html {
     #view-input:not([hidden]) {display:block!important;max-width:570px;margin:auto;padding:0 0 32px!important}
-    body:has(#view-input.active)::before {
-      --sky:94px;
-      height:clamp(165px,38vw,230px)!important;
-      background:radial-gradient(circle at 73% 25%,var(--sun,#ca5038) calc(4vw - 1px),transparent 4vw),
-        url(landscape.webp) 34vw top / 100% 100% no-repeat!important;
-      mask-image:linear-gradient(90deg,transparent 38%,#000 66%),linear-gradient(transparent,black 13%,black 70%,transparent)!important;
-      mask-composite:intersect!important;
-    }
     #view-input > .input-head {text-align:left!important;padding:24px 0 22px 5%!important;margin:0!important}
     .input-head h2 {font-size:clamp(30px,8vw,42px)!important;margin:4px 0 0!important}
     .input-head h2::after {margin-left:9px}
@@ -129,7 +106,6 @@ html {
   .top-bar .title .title-sub {font-size:14px!important;letter-spacing:0!important;white-space:nowrap}
   .top-bar .brand-main {font-size:17px!important}
   .top-bar .brand-seal {display:none!important}
-  .skin-toggle {flex-shrink:0!important;white-space:nowrap}
   .birth-panel .segmented button {font-size:13px!important}
 }
 }
@@ -189,7 +165,7 @@ html[data-skin=glass] {
   }
   .input-head h2 {font-weight:750!important;letter-spacing:-.065em!important}
   .input-head p {font-size:17px!important}
-  .saved-empty,.view-empty,.day-detail,.cal-grid,.birth-panel,.oguk-card,.app > nav.tabs,.bottom-bar,.skin-toggle,#aboutBtn {
+  .saved-empty,.view-empty,.day-detail,.cal-grid,.birth-panel,.oguk-card,.app > nav.tabs,.bottom-bar,#aboutBtn {
     background:var(--pane)!important;
     border:1px solid #ffffff87!important;
     backdrop-filter:var(--frost)!important;-webkit-backdrop-filter:var(--frost)!important;
@@ -199,12 +175,11 @@ html[data-skin=glass] {
   .empty-cta {border-radius:24px!important}
   .empty-mark {border-radius:18px!important}
   .calendar-note-hint {background:#ffffff80!important;border-radius:18px;padding:6px!important;color:#272730!important}
-  .app > nav.tabs,.skin-toggle {border-radius:32px!important}
+  .app > nav.tabs {border-radius:32px!important}
   .app > nav.tabs .tab {color:#272730!important;border-radius:24px!important}
-  .app > nav.tabs .tab.active,.skin-toggle .skin-opt[data-opt=glass] {
+  .app > nav.tabs .tab.active {
     background:#ffffffe8!important;box-shadow:0 2px 6px #20152b21!important;
   }
-  .skin-toggle .skin-opt {border-radius:20px!important}
   .birth-panel,.oguk-card {border-radius:30px!important}
   .birth-panel :is(.input-card,.lookup-trigger,.building-lookup,.time-prefs) {
     backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
