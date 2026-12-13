@@ -170,55 +170,89 @@ html {
 @layer landscape {
 html[data-skin=glass] {
   body {
-    --sun:white;--sk-ink:#102f52!important;--sk-seal:#185791!important;
-    --sk-muted:#3c536a!important;--line:#45608136;
-    background:
-      radial-gradient(ellipse at 12% 50%,#eefaff 0%,transparent 49%),
-      radial-gradient(ellipse at right top,#a3e6ec 0%,transparent 58%),
-      linear-gradient(148deg,#adc9f5,#d2e6ff 48%,#7aa5da)!important;
-    background-attachment:fixed!important;
+    --sk-ink:#1d1d21!important;--sk-seal:#1259ba!important;
+    --sk-muted:#484850!important;--line:#15162726;
+    --frost:blur(28px) saturate(135%);
+    --pane:linear-gradient(130deg,#ffffff96,#ffffff57 50%,#ffffff7a);
+    --rim:inset 0 1px 1px #fffffff5,inset 0 -1px 1px #ffffff82,inset 1px 0 1px #ffffff99,0 1px 3px #19142714,0 16px 48px #261b411e;
+    background:#eee8ef!important;
   }
-  body:has(#view-input.active)::before {
-    background-color:#87b7e9!important;
-    background-blend-mode:normal,luminosity;
-    opacity:.84;
+  body::before,body:has(#view-input.active)::before {
+    content:"";position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
+    pointer-events:none;z-index:0;mask:none!important;
+    background:url(silk.svg) center / 100% 100% no-repeat!important;
   }
-  .input-head h2::after {display:none}
-  .input-head p,.birth-panel h3 {font-family:var(--gl-sans)!important;color:var(--sk-ink)!important}
-  .birth-panel,.oguk-card {
-    background:linear-gradient(125deg,#ffffffbd,#f7fcff8f)!important;
-    border:1px solid #ffffffed!important;border-radius:26px!important;
-    backdrop-filter:blur(26px) saturate(125%)!important;
-    -webkit-backdrop-filter:blur(26px) saturate(125%)!important;
-    box-shadow:inset 0 1px 3px #fff9,0 18px 60px #15478222!important;
+  .brand-seal,.brand-main,.input-head h2::after,.input-head .view-kicker {display:none!important}
+  .top-bar .title .title-sub {letter-spacing:-.04em!important;font-size:20px!important}
+  .input-head h2,.input-head p,.birth-panel h3,.pillar-title,.result-head .name {
+    font-family:var(--gl-sans)!important;color:var(--sk-ink)!important;letter-spacing:-.04em!important;
   }
+  .input-head h2 {font-weight:750!important;letter-spacing:-.065em!important}
+  .input-head p {font-size:17px!important}
+  .saved-empty,.view-empty,.day-detail,.cal-grid,.birth-panel,.oguk-card,.app > nav.tabs,.bottom-bar,.skin-toggle,#aboutBtn {
+    background:var(--pane)!important;
+    border:1px solid #ffffff87!important;
+    backdrop-filter:var(--frost)!important;-webkit-backdrop-filter:var(--frost)!important;
+    box-shadow:var(--rim)!important;
+  }
+  :is(.view-empty,.saved-empty,.day-detail,.cal-grid) {border-radius:22px!important}
+  .empty-cta {border-radius:24px!important}
+  .empty-mark {border-radius:18px!important}
+  .calendar-note-hint {background:#ffffff80!important;border-radius:18px;padding:6px!important;color:#272730!important}
+  .app > nav.tabs,.skin-toggle {border-radius:32px!important}
+  .app > nav.tabs .tab {color:#272730!important;border-radius:24px!important}
+  .app > nav.tabs .tab.active,.skin-toggle .skin-opt[data-opt=glass] {
+    background:#ffffffe8!important;box-shadow:0 2px 6px #20152b21!important;
+  }
+  .skin-toggle .skin-opt {border-radius:20px!important}
+  .birth-panel,.oguk-card {border-radius:30px!important}
   .birth-panel :is(.input-card,.lookup-trigger,.building-lookup,.time-prefs) {
     backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
   }
   .birth-panel .input,.birth-panel .segmented {
-    background:#ffffffa6!important;border-color:#5d81ad44!important;border-radius:13px!important;
+    background:#ffffff89!important;border:1px solid #ffffff94!important;border-radius:14px!important;
+    box-shadow:inset 0 1px 3px #33283d12,0 1px 0 #ffffff61!important;
   }
+  .birth-panel .input::placeholder {color:#62616a!important}
   .birth-panel .input:focus {border-color:#286dba!important}
+  .birth-panel .input[aria-invalid=true] {border-color:#ac2929!important}
+  .birth-panel .segmented {background:#31313912!important;border-color:transparent!important}
   .birth-panel .segmented button.active {
-    border-radius:10px!important;background:#d8eaff!important;color:#143e75!important;
-    box-shadow:inset 0 0 0 1px #4579c460!important;
+    border-radius:11px!important;background:#fffffff0!important;color:#16161c!important;
+    box-shadow:0 1px 4px #24132e29,0 0 1px #24132e40!important;
   }
+  .segmented .active::before {display:none!important}
   #calcBtn {
-    background:linear-gradient(110deg,#145997,#254780)!important;
-    box-shadow:inset 0 1px 1px #ffffff9c,0 6px 14px #12447926!important;
-    border-radius:15px!important;color:white!important;
+    background:linear-gradient(#393941,#1c1c21)!important;
+    box-shadow:inset 0 1px 2px #ffffff80,0 5px 12px #1d14232e!important;
+    border-radius:28px!important;color:white!important;
+    font:600 17px var(--gl-sans)!important;letter-spacing:-.02em!important;
   }
-  #calcBtn:hover {background:#153c6b!important}
-  .lookup-icon {color:#17508c!important}
-  .lookup-trigger:hover {background:#ffffff80!important}
+  #calcBtn:hover {background:#19191d!important}
+  .lookup-icon,.field-label span {color:#34343d!important}
+  .lookup-trigger:hover {background:#ffffff55!important;border-radius:16px!important}
   #view-result .pillar-block {
-    background:#ffffffde!important;border-radius:14px!important;
+    background:#ffffffe0!important;border-radius:14px!important;
     box-shadow:0 3px 10px #2545740c!important;
   }
   #view-result .pillar-block.ilgan-block {box-shadow:inset 0 0 0 2px #356cad!important}
-  #view-result .calli-kor {color:#183852!important}
+  #view-result .calli-kor {color:#22222a!important}
   @media(min-width:880px) {
     #view-input:not([hidden]) {max-width:none!important}
+    #view-input > .input-head {padding-top:clamp(50px,10vh,110px)!important}
+  }
+  @media(max-width:879px) {
+    .app > nav.tabs {margin-top:8px!important}
+    #view-input > .input-head {padding:20px 0 16px 4%!important}
+    .birth-panel,.oguk-card {border-radius:24px!important}
+    body::before,body:has(#view-input.active)::before {background-size:175% 100%!important}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    :is(#calcBtn,.lookup-trigger,.tab):active {transform:scale(.98);transition:transform .1s ease-out}
+  }
+  @media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+    body {--pane:#f7f7fa;--frost:none}
+    body::before,body:has(#view-input.active)::before {display:none!important}
   }
 }
 }
