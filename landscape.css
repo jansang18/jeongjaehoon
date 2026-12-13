@@ -156,6 +156,7 @@ html[data-skin=glass] {
   body::before,body:has(#view-input.active)::before {
     content:"";position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
     pointer-events:none;z-index:0;mask:none!important;
+    filter:hue-rotate(var(--wallpaper-hue,0deg));
     background:url(silk.svg) center / 100% 100% no-repeat!important;
   }
   .brand-seal,.brand-main,.input-head h2::after,.input-head .view-kicker {display:none!important}
@@ -206,11 +207,53 @@ html[data-skin=glass] {
   #calcBtn:hover {background:#19191d!important}
   .lookup-icon,.field-label span {color:#34343d!important}
   .lookup-trigger:hover {background:#ffffff55!important;border-radius:16px!important}
-  #view-result .pillar-block {
-    background:#ffffffe0!important;border-radius:14px!important;
-    box-shadow:0 3px 10px #2545740c!important;
+  /* Frost the backdrop, keeping text and the five element colors unfiltered. */
+  #view-result {
+    --tile-light:inset 0 1px 1px #fff,inset 1px 0 1px #ffffffba,
+      inset 0 -2px 4px #ffffff94,0 2px 4px #3024480e,0 8px 18px -8px #30244837;
   }
-  #view-result .pillar-block.ilgan-block {box-shadow:inset 0 0 0 2px #356cad!important}
+  #view-result :is(.oguk-card,.luck-section,.pt-geok), #bottomBar {
+    --frost:blur(18px) saturate(120%);
+    --pane:linear-gradient(165deg,#ffffff88,#ffffff38 38%,#ffffff88 80%,#ffffff91);
+    --rim:inset 0 1px 1px #fff,inset 1px 0 2px #ffffffbd,inset 0 -2px 4px #ffffff99,
+      0 1px 2px #2a223a21,0 18px 52px -14px #34234d48;
+  }
+  #view-result .luck-section {
+    background:var(--pane)!important;border:1px solid #ffffffba!important;
+    backdrop-filter:var(--frost)!important;-webkit-backdrop-filter:var(--frost)!important;
+    box-shadow:var(--rim)!important;border-radius:24px!important;
+  }
+  #view-result .pt-geok {
+    background:#ffffff70!important;border:1px solid #ffffffad!important;
+    box-shadow:var(--tile-light)!important;
+  }
+  #view-result .pillar-block {
+    background:linear-gradient(148deg,#ffffffed,#ffffff92 55%,#fffffff0)!important;
+    border-radius:clamp(14px,2vw,26px)!important;
+    box-shadow:var(--tile-light)!important;
+  }
+  #view-result .pillar-block.ilgan-block {
+    box-shadow:inset 0 0 0 2px #3269ac,var(--tile-light)!important;
+  }
+  #view-result :is(.pillar-sipsin-top,.pillar-sipsin-bot,.info,.meta,.luck-title) {color:#24232b!important}
+  #bottomBar {
+    width:min(600px,calc(100% - 16px))!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;
+    padding:6px!important;gap:4px!important;border-radius:30px!important;
+    background:linear-gradient(120deg,#ffffffaf,#ffffff75)!important;
+    -webkit-backdrop-filter:blur(25px) saturate(145%)!important;
+    backdrop-filter:blur(25px) saturate(145%)!important;
+  }
+  #bottomBar .bb {border-radius:23px!important;padding-inline:3px!important}
+  #bottomBar .bb:not(.primary) {background:#ffffff45!important;box-shadow:inset 0 1px 1px #ffffff99!important}
+  #bottomBar .bb:not(.primary):hover {background:#ffffffaa!important}
+  #view-result {padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
+  @media(max-width:360px) {
+    #view-result .pt-geok > summary {display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:4px!important}
+    #view-result .pt-geok > summary::after {grid-area:1 / 2 / 3 / 3}
+    #view-result .pt-geok-sum {text-align:left!important;grid-column:1}
+    #bottomBar .bb {font-size:13px!important;gap:2px!important}
+    #bottomBar .bb svg {width:16px!important}
+  }
   #view-result .calli-kor {color:#22222a!important}
   @media(min-width:880px) {
     #view-input:not([hidden]) {max-width:none!important}
@@ -223,10 +266,12 @@ html[data-skin=glass] {
     body::before,body:has(#view-input.active)::before {background-size:175% 100%!important}
   }
   @media(prefers-reduced-motion:no-preference) {
+    body::before {transition:filter .68s cubic-bezier(.22,.68,.28,1)}
     :is(#calcBtn,.lookup-trigger,.tab):active {transform:scale(.98);transition:transform .1s ease-out}
   }
   @media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
-    body {--pane:#f7f7fa;--frost:none}
+    body,#view-result :is(.oguk-card,.luck-section,.pt-geok),#bottomBar {--pane:#f7f7fa;--frost:none}
+    #view-result .pillar-block,#bottomBar {background:white!important}
     body::before,body:has(#view-input.active)::before {display:none!important}
   }
 }

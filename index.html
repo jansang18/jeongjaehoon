@@ -1672,7 +1672,7 @@
   <link rel="stylesheet" href="building-lookup.css?v=20261027-design10">
   <link rel="stylesheet" href="skin.css?v=20261213-hanji">
   <link rel="stylesheet" href="pro-tools.css?v=20261212-pro">
-  <link rel="stylesheet" href="landscape.css?v=4">
+  <link rel="stylesheet" href="landscape.css?v=5">
   <link rel="stylesheet" href="glass.css?v=20261213-glass14">
   <script src="presentation.js?v=20261106-label"></script>
 </head>
@@ -12759,6 +12759,18 @@ function getWoonMonth(y, m) {
 document.addEventListener('touchstart', function(){}, {passive: true});
 
 /* iOS 호환 클릭 헬퍼 - touchend와 click을 둘 다 지원, 스크롤 제스처는 취소 */
+// Change only the wallpaper. Ignore synthetic clicks used to navigate after calculation.
+let wallpaperHue = 0;
+function shiftWallpaper() {
+  wallpaperHue -= 60;
+  document.documentElement.style.setProperty('--wallpaper-hue', wallpaperHue + 'deg');
+}
+document.addEventListener('click', event => {
+  if (!event.isTrusted) return;
+  const control = event.target.closest('button, summary, a[href], input, select, textarea, [role="button"], .clickable, .saved-card, .cal-day');
+  if (control && !control.matches(':disabled, [aria-disabled="true"]')) shiftWallpaper();
+}, true);
+
 function onTap(el, fn) {
   if (!el) return;
   let startY = 0, startX = 0, moved = false, touched = false;
@@ -12779,7 +12791,11 @@ function onTap(el, fn) {
   el.addEventListener('touchend', function(e) {
     if (moved) return;
     touched = true;
-    if (e.cancelable) e.preventDefault();
+    // This handler suppresses the browser click for taps, but not for scrolling.
+    if (e.cancelable) {
+      e.preventDefault();
+      if (e.defaultPrevented && !el.matches(':disabled, [aria-disabled="true"]')) shiftWallpaper();
+    }
     try { fn.call(el, e); } catch(err) { console.error(err); }
     setTimeout(() => { touched = false; }, 450);
   });
@@ -12816,6 +12832,7 @@ $$('.tab').forEach(t => {
     const next = event.key === 'Home' ? 0
       : event.key === 'End' ? tabs.length - 1
       : (current + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    shiftWallpaper();
     tabs[next].focus();
     tabs[next].click();
   });
@@ -12868,6 +12885,7 @@ function bindSegmented(root) {
         const current = buttons.indexOf(b);
         const direction = ['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : -1;
         const next = buttons[(current + direction + buttons.length) % buttons.length];
+        shiftWallpaper();
         next.focus();
         next.click();
       });
