@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://jansang18.github.io/jeongjaehoon/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#eee8ef">
+<meta name="theme-color" content="#edeef0">
 <!-- iOS PWA (홈화면 추가시 앱처럼 작동) -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1672,11 +1672,36 @@
   <link rel="stylesheet" href="building-lookup.css?v=20261027-design10">
   <link rel="stylesheet" href="skin.css?v=20261213-hanji">
   <link rel="stylesheet" href="pro-tools.css?v=20261212-pro">
-  <link rel="stylesheet" href="landscape.css?v=5">
+  <link rel="stylesheet" href="landscape.css?v=6">
   <link rel="stylesheet" href="glass.css?v=20261213-glass14">
   <script src="presentation.js?v=20261106-label"></script>
 </head>
 <body>
+<svg id="silk" viewBox="0 0 1600 1050" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="silkSky" x2=".85" y2="1">
+      <stop stop-color="#fafafa"/><stop offset=".6" stop-color="#e4e5e7"/><stop offset="1" stop-color="#b9bcc2"/>
+    </linearGradient>
+    <linearGradient id="silkMist" x1=".15" y1=".28" x2=".8" y2=".83">
+      <stop stop-color="#fbfbfb"/><stop offset=".5" stop-color="#d7d9dc"/><stop offset="1" stop-color="#9da2aa"/>
+    </linearGradient>
+    <linearGradient id="silkTint" x1=".16" y1=".12" x2=".62" y2=".95">
+      <stop stop-color="#fafafa"/><stop offset=".48" class="silk-accent"/><stop offset="1" stop-color="#a9adb4"/>
+    </linearGradient>
+    <linearGradient id="silkFold" x1=".2" y1=".32" x2=".7" y2=".95">
+      <stop stop-color="#a3a6ae"/><stop offset=".55" stop-color="#d4d6da"/><stop offset="1" stop-color="#fafafa"/>
+    </linearGradient>
+    <linearGradient id="silkRim" x1=".25" y1=".45" x2=".82" y2=".85">
+      <stop stop-color="#f6f7f8"/><stop offset=".52" stop-color="#d2d5db"/><stop offset="1" class="silk-accent"/>
+    </linearGradient>
+    <linearGradient id="silkBase" x1=".05" y1=".9" x2=".86" y2=".3">
+      <stop stop-color="#82868f"/><stop offset=".5" stop-color="#c5c7cd"/><stop offset="1" stop-color="#f2f2f4"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1050" fill="url(#silkSky)"/>
+  <path fill="url(#silkMist)"/><path fill="url(#silkTint)"/><path fill="url(#silkFold)"/>
+  <path fill="url(#silkRim)"/><path fill="url(#silkBase)"/>
+</svg>
 <script>document.body.classList.toggle('dark', document.documentElement.dataset.theme === 'dark');</script>
 
 <div class="app">
@@ -12758,19 +12783,67 @@ function getWoonMonth(y, m) {
 /* iOS Safari 터치 이벤트 활성화 힌트 — body가 인터랙티브하다고 알려줌 */
 document.addEventListener('touchstart', function(){}, {passive: true});
 
-/* iOS 호환 클릭 헬퍼 - touchend와 click을 둘 다 지원, 스크롤 제스처는 취소 */
-// Change only the wallpaper. Ignore synthetic clicks used to navigate after calculation.
-let wallpaperHue = 0;
-function shiftWallpaper() {
-  wallpaperHue -= 60;
-  document.documentElement.style.setProperty('--wallpaper-hue', wallpaperHue + 'deg');
-}
+// Each press moves the folds a sixth of a turn. Keep position and velocity on re-tap.
+const shiftWallpaper = (() => {
+  const svg = document.getElementById('silk');
+  const folds = svg.querySelectorAll('path');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const accents = ['#c5cbd7', '#d8ceca', '#c3d2cf', '#d1cbda', '#d8d4c7', '#c2cfd8'];
+  const step = Math.PI / 3;
+  let target = 0, phase = 0, speed = 0, frame = 0, last = 0;
+
+  function draw() {
+    folds.forEach((path, i) => {
+      const t = phase - i * .67;
+      const y = 350 + 132 * i;
+      const left = y + 150 * Math.cos(t);
+      const right = y - 120 + 185 * Math.sin(t - .8);
+      const bend = 255 * Math.sin(t + 1.1);
+      const drift = 255 * Math.cos(t - .7);
+      path.setAttribute('d', 'M0 ' + left + ' C' + (485 + drift) + ' ' + (y + bend) +
+        ' ' + (1100 + drift) + ' ' + (y - 180 - bend) + ' 1600 ' + right + ' V1050 H0Z');
+    });
+  }
+
+  function advance(now) {
+    // Analytic critically damped spring, independent of the display refresh rate.
+    const dt = Math.max(0, (now - last) / 1000);
+    last = now;
+    const rate = 11, decay = Math.exp(-rate * dt);
+    const delta = phase - target * step;
+    const v = speed + rate * delta;
+    phase = target * step + (delta + v * dt) * decay;
+    speed = (speed - rate * v * dt) * decay;
+    if (reduce.matches || Math.abs(phase - target * step) < .002) {
+      phase = target * step;
+      speed = frame = 0;
+    } else {
+      frame = requestAnimationFrame(advance);
+    }
+    draw();
+  }
+
+  draw();
+  return () => {
+    target++;
+    svg.style.setProperty('--silk-accent', accents[target % accents.length]);
+    if (reduce.matches) {
+      cancelAnimationFrame(frame);
+      advance(performance.now());
+    } else if (!frame) {
+      last = performance.now();
+      frame = requestAnimationFrame(advance);
+    }
+  };
+})();
+
 document.addEventListener('click', event => {
   if (!event.isTrusted) return;
   const control = event.target.closest('button, summary, a[href], input, select, textarea, [role="button"], .clickable, .saved-card, .cal-day');
   if (control && !control.matches(':disabled, [aria-disabled="true"]')) shiftWallpaper();
 }, true);
 
+/* iOS 호환 클릭 헬퍼 */
 function onTap(el, fn) {
   if (!el) return;
   let startY = 0, startX = 0, moved = false, touched = false;
@@ -14898,7 +14971,7 @@ function applyTheme(theme) {
   document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
     // Manual theme choice takes precedence over the operating-system media query.
     meta.removeAttribute('media');
-    meta.content = theme === 'dark' ? '#0a0a0b' : '#eee8ef';
+    meta.content = theme === 'dark' ? '#0a0a0b' : '#edeef0';
   });
   const sun = document.getElementById('themeIconSun');
   const moon = document.getElementById('themeIconMoon');

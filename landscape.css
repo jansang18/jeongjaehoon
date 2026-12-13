@@ -151,14 +151,11 @@ html[data-skin=glass] {
     --frost:blur(28px) saturate(135%);
     --pane:linear-gradient(130deg,#ffffff96,#ffffff57 50%,#ffffff7a);
     --rim:inset 0 1px 1px #fffffff5,inset 0 -1px 1px #ffffff82,inset 1px 0 1px #ffffff99,0 1px 3px #19142714,0 16px 48px #261b411e;
-    background:#eee8ef!important;
+    background:#edeef0!important;
   }
-  body::before,body:has(#view-input.active)::before {
-    content:"";position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
-    pointer-events:none;z-index:0;mask:none!important;
-    filter:hue-rotate(var(--wallpaper-hue,0deg));
-    background:url(silk.svg) center / 100% 100% no-repeat!important;
-  }
+  #silk {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  #silk .silk-accent {stop-color:var(--silk-accent,#c5cbd7)}
+  @media print { #silk {display:none} }
   .brand-seal,.brand-main,.input-head h2::after,.input-head .view-kicker {display:none!important}
   .top-bar .title .title-sub {letter-spacing:-.04em!important;font-size:20px!important}
   .input-head h2,.input-head p,.birth-panel h3,.pillar-title,.result-head .name {
@@ -263,16 +260,15 @@ html[data-skin=glass] {
     .app > nav.tabs {margin-top:8px!important}
     #view-input > .input-head {padding:20px 0 16px 4%!important}
     .birth-panel,.oguk-card {border-radius:24px!important}
-    body::before,body:has(#view-input.active)::before {background-size:175% 100%!important}
   }
   @media(prefers-reduced-motion:no-preference) {
-    body::before {transition:filter .68s cubic-bezier(.22,.68,.28,1)}
+    #silk .silk-accent {transition:stop-color .52s ease-out}
     :is(#calcBtn,.lookup-trigger,.tab):active {transform:scale(.98);transition:transform .1s ease-out}
   }
   @media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
     body,#view-result :is(.oguk-card,.luck-section,.pt-geok),#bottomBar {--pane:#f7f7fa;--frost:none}
     #view-result .pillar-block,#bottomBar {background:white!important}
-    body::before,body:has(#view-input.active)::before {display:none!important}
+    #silk {display:none!important}
   }
 }
 }
