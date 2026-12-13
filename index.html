@@ -1672,7 +1672,7 @@
   <link rel="stylesheet" href="building-lookup.css?v=20261027-design10">
   <link rel="stylesheet" href="skin.css?v=20261213-hanji">
   <link rel="stylesheet" href="pro-tools.css?v=20261212-pro">
-  <link rel="stylesheet" href="landscape.css?v=6">
+  <link rel="stylesheet" href="landscape.css?v=7">
   <link rel="stylesheet" href="glass.css?v=20261213-glass14">
   <script src="presentation.js?v=20261106-label"></script>
 </head>
@@ -12783,25 +12783,26 @@ function getWoonMonth(y, m) {
 /* iOS Safari 터치 이벤트 활성화 힌트 — body가 인터랙티브하다고 알려줌 */
 document.addEventListener('touchstart', function(){}, {passive: true});
 
-// Each press moves the folds a sixth of a turn. Keep position and velocity on re-tap.
+// Each press sweeps the folds a quarter turn. Keep position and velocity on re-tap.
 const shiftWallpaper = (() => {
   const svg = document.getElementById('silk');
   const folds = svg.querySelectorAll('path');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const accents = ['#c5cbd7', '#d8ceca', '#c3d2cf', '#d1cbda', '#d8d4c7', '#c2cfd8'];
-  const step = Math.PI / 3;
-  let target = 0, phase = 0, speed = 0, frame = 0, last = 0;
+  const step = Math.PI / 2;
+  let target = 0, tint = 0, phase = 0, speed = 0, frame = 0, last = 0;
 
   function draw() {
     folds.forEach((path, i) => {
-      const t = phase - i * .67;
-      const y = 350 + 132 * i;
-      const left = y + 150 * Math.cos(t);
-      const right = y - 120 + 185 * Math.sin(t - .8);
-      const bend = 255 * Math.sin(t + 1.1);
-      const drift = 255 * Math.cos(t - .7);
-      path.setAttribute('d', 'M0 ' + left + ' C' + (485 + drift) + ' ' + (y + bend) +
-        ' ' + (1100 + drift) + ' ' + (y - 180 - bend) + ' 1600 ' + right + ' V1050 H0Z');
+      // Join two cubic curves at the moving crest with a shared tangent.
+      const t = phase - i * .62;
+      const y = 235 + 147 * i;
+      const x = 800 + 435 * Math.sin(t);
+      const crest = y - 152 * Math.cos(t - .35);
+      const slope = 175 * Math.sin(t + .45);
+      const left = y + 215 * Math.cos(t + .95);
+      const right = y - 75 + 225 * Math.cos(t - 1.05);
+      path.setAttribute('d', `M0 ${left} C${x * .46} ${left - slope} ${x - 232} ${crest - slope} ${x} ${crest} S${x + (1600 - x) * .54} ${right + slope} 1600 ${right} V1200 H0Z`);
     });
   }
 
@@ -12809,7 +12810,7 @@ const shiftWallpaper = (() => {
     // Analytic critically damped spring, independent of the display refresh rate.
     const dt = Math.max(0, (now - last) / 1000);
     last = now;
-    const rate = 11, decay = Math.exp(-rate * dt);
+    const rate = 13, decay = Math.exp(-rate * dt);
     const delta = phase - target * step;
     const v = speed + rate * delta;
     phase = target * step + (delta + v * dt) * decay;
@@ -12825,12 +12826,14 @@ const shiftWallpaper = (() => {
 
   draw();
   return () => {
-    target++;
-    svg.style.setProperty('--silk-accent', accents[target % accents.length]);
+    // Bound travel during a burst of taps to avoid spinning through queued waves.
+    if (target * step - phase <= step) target++;
+    svg.style.setProperty('--silk-accent', accents[++tint % accents.length]);
     if (reduce.matches) {
       cancelAnimationFrame(frame);
       advance(performance.now());
     } else if (!frame) {
+      speed = 5;
       last = performance.now();
       frame = requestAnimationFrame(advance);
     }

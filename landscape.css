@@ -63,7 +63,17 @@ html {
   .birth-panel .segmented button.active {background:white!important;box-shadow:0 1px 4px #20312f25!important;color:var(--sk-ink)!important;font-weight:700!important}
   .segmented .active::before {content:"✓"!important;display:inline!important;position:static!important;color:var(--sk-seal);margin-right:4px}
   .time-prefs {border-top:1px solid var(--line)!important}
-  .time-prefs summary {padding:0!important;min-height:48px!important}
+  .time-prefs summary {
+    padding:6px 14px!important;min-height:48px!important;gap:14px!important;
+  }
+  .time-prefs-title {flex:none}
+  .time-prefs-summary {white-space:normal!important;word-break:keep-all;line-height:1.45}
+  .time-prefs-body {padding:4px 16px 16px!important}
+  .time-prefs .time-pref-row {gap:14px!important}
+  @media(max-width:360px) {
+    .time-prefs summary {padding-inline:12px!important;gap:10px!important}
+    .time-prefs-summary {font-size:12px!important}
+  }
   .time-prefs-summary {color:var(--sk-muted)!important}
   #calcBtn {
     margin:8px 0 0!important;min-height:54px!important;border-radius:10px!important;letter-spacing:.03em!important;
@@ -154,6 +164,8 @@ html[data-skin=glass] {
     background:#edeef0!important;
   }
   #silk {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  @media(max-aspect-ratio:3/4) { #silk {width:138%;left:-19%} }
+  #silk path {stroke:#ffffff77;stroke-width:1;vector-effect:non-scaling-stroke}
   #silk .silk-accent {stop-color:var(--silk-accent,#c5cbd7)}
   @media print { #silk {display:none} }
   .brand-seal,.brand-main,.input-head h2::after,.input-head .view-kicker {display:none!important}
